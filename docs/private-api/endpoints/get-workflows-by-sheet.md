@@ -58,6 +58,6 @@ POST /b/home?formName=webop&formAction=GetWorkflowsBySheet&to=68000&ss_v=<versio
 
 ## Notes
 
-- This is the only source found so far for web app column IDs.
+- `grid-columns.md` lists the same column IDs with their titles.
 - The server drops fields that were sent as zero, false or empty, and returns whole numbers as
   floats (`14.0`). Normalize before comparing with what was sent.

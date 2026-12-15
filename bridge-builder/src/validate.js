@@ -2,7 +2,7 @@
 // Findings: { level: 'error' | 'warning', code, state?, message }.
 import { readFileSync } from 'node:fs';
 import { compile, resolveModule } from './format.js';
-import { isPlainObject, isWrapper, kindOf } from './wrap.js';
+import { isPlainObject, isWrapper } from './wrap.js';
 
 const catalog = JSON.parse(readFileSync(new URL('./catalog.json', import.meta.url), 'utf8'));
 const PLUGIN_NAMES = new Set(Object.values(catalog.plugins));
@@ -40,6 +40,25 @@ function* sheetValues(v) {
       else yield* sheetValues(x);
     }
   }
+}
+
+// Resolved only when the workflow runs, so it can be reported but not checked.
+const isRef = v => typeof v === 'string' && /^\{\{[^{}]+\}\}$/.test(v.trim());
+
+function* sheetsIn(transits) {
+  for (const [state, t] of Object.entries(transits ?? {})) {
+    for (const value of sheetValues((t.runModules ?? []).map(m => m.moduleData))) yield { state, value };
+  }
+}
+
+export const uncheckedSheets = transits => [...sheetsIn(transits)].filter(x => isRef(x.value));
+
+// The last check before any write: what is about to be saved, however it was produced.
+export function assertSafeTransits(transits, sandboxSheets) {
+  for (const { state, value } of sheetsIn(transits)) {
+    if (!isRef(value) && !sandboxSheets.includes(String(value))) throw new Error(`REFUSED: "${state}" uses sheet ${JSON.stringify(value)}, which is not in sandboxSheets`);
+  }
+  if ([...strings(transits)].some(x => x.includes('<redacted'))) throw new Error('REFUSED: the workflow contains a redacted value');
 }
 
 export function validate(doc, index, workspace, opts = {}) {
@@ -100,12 +119,10 @@ export function validate(doc, index, workspace, opts = {}) {
   if (opts.sandboxSheets) {
     let transits = {};
     try { transits = compile(doc, index, workspace).transits; } catch (e) { add('error', 'compile-failed', null, e.message); }
-    for (const [n, t] of Object.entries(transits)) {
-      const name = expanded.get(n) ?? n;
-      for (const value of sheetValues((t.runModules ?? []).map(m => m.moduleData))) {
-        if (kindOf(value) === 'ref') add('warning', 'sheet-unchecked', name, `sheet comes from ${value}; make sure it resolves to a sandbox sheet`);
-        else if (!opts.sandboxSheets.includes(String(value))) add('error', 'sheet-not-allowed', name, `sheet ${JSON.stringify(value)} is not a sandbox sheet`);
-      }
+    for (const { state, value } of sheetsIn(transits)) {
+      const name = expanded.get(state) ?? state;
+      if (isRef(value)) add('warning', 'sheet-unchecked', name, `sheet comes from ${value}; make sure it resolves to a sandbox sheet`);
+      else if (!opts.sandboxSheets.includes(String(value))) add('error', 'sheet-not-allowed', name, `sheet ${JSON.stringify(value)} is not a sandbox sheet`);
     }
   }
 

@@ -1,0 +1,75 @@
+---
+name: smartsheet
+description: Use when asked to list, read, create, import, export or automate Smartsheet sheets, or to build a Bridge by Smartsheet workflow, from the command line.
+---
+
+# Using the Smartsheet tools
+
+Run `./smartsheet` from the repo root. Add `--json` to any command for output you can parse. Results go to
+stdout, messages to stderr, and a failure exits non-zero. Do not run it with no arguments: that opens a menu for people.
+
+## Before you start
+
+1. `./smartsheet doctor`. The browser check only matters for automations.
+2. If it says `SS_TOKEN` is missing, ask the person to set it. Do not ask them to paste it into chat.
+3. The first write needs `./smartsheet setup`, which creates a sandbox workspace. Ask before running it.
+
+## Choose a command
+
+| Goal | Command |
+|---|---|
+| Find a sheet | `smartsheet list --search "tracker" --json` |
+| See columns and types | `smartsheet show "Tracker" --json` |
+| CSV into a new sheet | `smartsheet import data.csv --name "Tracker" --dry-run` |
+| CSV into an existing sheet | `smartsheet import data.csv --sheet "Tracker" --dry-run` |
+| Sheet to CSV or JSON | `smartsheet export "Tracker" -o tracker.csv` |
+| List automations | `smartsheet automation list "Tracker"` |
+| Add an automation | `smartsheet automation add "Tracker" --name "..." --when ... --dry-run` |
+| Delete an automation | `smartsheet automation delete "Tracker" <id> --dry-run` |
+| Bridge workflow | `bridge-builder/README.md` |
+| Collections, forms | `web-api/ss_web.py` |
+
+Use an automation for a rule on one sheet: alerts, date stamps, assigning. Use Bridge for several steps, several
+sheets, or calls to another system.
+
+## Writes
+
+1. Run with `--dry-run`. Show the person the target, row count and column types, or the rule.
+2. Run it without `--dry-run` once they agree.
+3. Report what the command verified.
+
+A sheet or workspace that is not allowed is refused. `smartsheet allow` and any write to a live target need a person
+to type the name at a terminal. Give them the exact command to run. Never work around it.
+
+If an import stops partway, do not run it again from the start: that duplicates rows. Check the end of the sheet,
+then continue with the `--sheet` and `--skip-rows` values in the error.
+
+## Import details
+
+- Types are guessed only when every value in a column agrees. Override with `--type "Status=PICKLIST"`.
+- The first column becomes the primary column and is always text.
+- A date like 01/02/2026 is ambiguous and stays text unless you pass `--dates mdy` or `--dates dmy`. Ask which it is.
+- Values with leading zeros stay text, and so does the rest of their column.
+- Matching is by exact column title. Formula and system columns can't be imported.
+
+## Automation details
+
+| Flag | Values |
+|---|---|
+| `--when` | `added`, `changed`, `added-or-changed`, `changed:Status`, `changed:Status=Done`, `date:Due Date@8`, `weekly:mon@8` |
+| `--if` (repeat for "and") | `Status=Done`, `Status!=Done`, `Owner is blank`, `Owner is not blank`, `Done is checked`, `Modified not in last 14 days` |
+| One action | `--alert Owner`, `--record-date "Closed On"`, `--assign "Owner=person@example.com"` |
+
+    ./smartsheet automation add "Tracker" --name "Overdue" --when "date:Due Date@8" --if "Status!=Done" \
+        --alert Owner --subject "Due today: {{Task}}" --dry-run
+
+- Alerts reach real people as soon as the rule is on. Offer `--off` so the person can check it first.
+- Alerting or assigning a specific person needs `--contact email=id`. The ID only appears on a rule that already
+  uses that person: look in `automation list --json`. Do not guess which ID belongs to whom.
+- Hours follow Smartsheet's time zone setting, which the tool does not show.
+- Not supported yet: other weekdays, move or copy row, approvals, update requests, "or" conditions. Say so, or
+  follow `skills/smartsheet-maintain/SKILL.md` to add one. Do not guess a code.
+- An edit made seconds after a row is added does not fire a "changed" rule.
+
+Automations need a browser tab signed in to `app.smartsheet.com` that `agent-browser` can reach. Set
+`SS_BROWSER_SESSION` if it is not the `default` session. Signing in is the person's job.

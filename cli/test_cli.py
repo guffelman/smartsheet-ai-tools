@@ -139,6 +139,20 @@ class CliTest(unittest.TestCase):
         code, out, _ = self.run_cli("export", "Tracker", "-o", "-", "--format", "json")
         self.assertEqual((code, len(json.loads(out))), (0, 2300))
 
+    def test_export_warns_about_formulas_and_cleans_the_terminal(self):
+        self.fake.sheets[1000]["rows"] = [{"id": 1, "cells": [{"columnId": 100000, "value": "=1+1\x1b[2J"}]}]
+        _, out, err = self.run_cli("export", "Tracker", "-o", "-")
+        self.assertIn("\x1b", out)
+        self.assertIn("--excel-safe", err)
+        _, out, err = self.run_cli("export", "Tracker", "-o", "-", "--excel-safe")
+        self.assertIn("'=1+1", out)
+        self.assertNotIn("--excel-safe", err)
+        with mock.patch.object(main.ui, "is_terminal", lambda: True):
+            for kind in ("csv", "json"):
+                out = self.run_cli("export", "Tracker", "-o", "-", "--format", kind)[1]
+                self.assertNotIn("\x1b", out)
+                self.assertIn("\n", out)
+
     def test_automation_add_replace_and_delete(self):
         add = ["automation", "add", "Tracker", "--name", "Done alert", "--when", "changed:Status=Done", "--alert", "Owner"]
         self.assertEqual(self.run_cli(*add, "--dry-run")[0], 0)

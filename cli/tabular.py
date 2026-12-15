@@ -158,6 +158,15 @@ def records(sheet, display=False):
         yield {t: cells.get(t) for t in titles.values()}
 
 
+FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
+
+
+def formula_like(sheet, display=False):
+    """How many text values a spreadsheet app could run as a formula."""
+    values = [c["title"] for c in sheet["columns"]] + [v for rec in records(sheet, display) for v in rec.values()]
+    return sum(isinstance(v, str) and v.startswith(FORMULA_START) for v in values)
+
+
 def csv_text(value, excel_safe=False):
     if value is None:
         return ""
@@ -165,7 +174,7 @@ def csv_text(value, excel_safe=False):
         return str(value).lower()
     if isinstance(value, float) and value.is_integer():
         return str(int(value))
-    if excel_safe and isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\t", "\r"):
+    if excel_safe and isinstance(value, str) and value.startswith(FORMULA_START):
         return "'" + value
     return str(value)
 

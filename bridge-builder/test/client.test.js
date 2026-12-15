@@ -93,3 +93,11 @@ test('save and restore refuse a sheet outside sandboxSheets before any request',
   await assert.rejects(bridge.restore('SANDBOX', file), /sandboxSheets/);
   assert.equal(calls.length, 0);
 });
+
+test('a sheet counts as a reference only when the whole value is one', async () => {
+  const { bridge, calls } = setup([{ status: 404, body: {} }, { status: 200, body: {} }]);
+  const using = value => ({ startState: 'A', transits: { A: { runModules: [{ moduleData: { sheet: { value, type: 'DERIVED', isArray: false } } }] } } });
+  for (const value of ['222{{x}}', '{{a}}222{{b}}', ['{{a}}']]) await assert.rejects(bridge.save('SANDBOX', 'Flow', using(value)), /sandboxSheets/);
+  assert.equal(calls.length, 0);
+  assert.equal((await bridge.save('SANDBOX', 'Flow', using('{{runtime.sheetID}}'))).action, 'created');
+});

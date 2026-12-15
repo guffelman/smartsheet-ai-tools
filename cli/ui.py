@@ -11,6 +11,10 @@ def clean(text):
     return re.sub(r"[\x00-\x1f\x7f-\x9f]", " ", str("" if text is None else text))
 
 
+def is_terminal():
+    return sys.stdout.isatty()
+
+
 def paint(text, style, stream=None):
     stream = stream or sys.stdout
     if not stream.isatty() or os.environ.get("NO_COLOR"):

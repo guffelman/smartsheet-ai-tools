@@ -47,6 +47,8 @@ states:
 
 ## Safety
 
+- A sheet given as a reference, such as `{{runtime.sheetID}}`, is only known when the workflow runs. `push` and
+  `restore` warn about it but cannot check it.
 - Reads go anywhere. Writes go only to `sandboxWorkspaces` in `bridge-builder.config.json`.
 - Every write snapshots the current version to `snapshots/` and every request is logged to `.bridge-audit.log`.
 - Pulled flows can contain credentials from HTTP-call steps; `flows/` stays out of git.

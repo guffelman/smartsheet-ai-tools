@@ -2,6 +2,7 @@
 import argparse
 import datetime
 import glob
+import io
 import json
 import os
 import re
@@ -157,8 +158,15 @@ def export(args):
         json.dump(data, f, indent=2, ensure_ascii=False)
         f.write("\n")
         return len(data)
+    risky = tabular.formula_like(sheet, args.display) if kind == "csv" and not args.excel_safe else 0
+    if risky:
+        ui.note(f"{risky} text values start with = + - or @, which a spreadsheet app may run as a formula. "
+                "Use --excel-safe if the file will be opened in one.", "yellow")
     if path == "-":
-        write(sys.stdout)
+        text = io.StringIO()
+        write(text)
+        lines = text.getvalue().split("\n")
+        sys.stdout.write("\n".join(map(ui.clean, lines) if ui.is_terminal() else lines))
         return
     try:
         with open(path, "w" if args.force else "x", newline="", encoding="utf-8") as f:
@@ -403,7 +411,7 @@ MENU = [
     ("Import a CSV into a new sheet", ["import"], [("CSV file", None, True), ("Sheet name (blank for the file name)", "--name", False),
                                                    ("Workspace (blank for the sandbox)", "--workspace", False)]),
     ("Add CSV rows to a sheet", ["import"], [("CSV file", None, True), ("Sheet name, link or ID", "--sheet", True)]),
-    ("Export a sheet", ["export"], [("Sheet name, link or ID", None, True), ("File (blank for <sheet name>.csv)", "-o", False)]),
+    ("Export a sheet", ["export", "--excel-safe"], [("Sheet name, link or ID", None, True), ("File (blank for <sheet name>.csv)", "-o", False)]),
     ("List a sheet's automations", ["automation", "list"], [("Sheet name, link or ID", None, True)]),
     ("Add an alert to a sheet", ["automation", "add"], [("Sheet name, link or ID", None, True), ("Rule name", "--name", True),
         ("When (added, changed:Status, date:Due Date@8, weekly:mon@8)", "--when", True),

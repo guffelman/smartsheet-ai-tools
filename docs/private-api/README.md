@@ -47,7 +47,8 @@ A call without the header, or with a wrong value, returns HTTP 200 with `errorCo
 
 ## Conventions
 
-There are two endpoint families on `https://app.smartsheet.com`.
+There are two endpoint families on `https://app.smartsheet.com`. These notes were only checked there. With `SS_REGION` set,
+the tools use `app.smartsheet.eu`, `app.smartsheet.au` or `app.smartsheetgov.com` instead.
 
 **Form actions** (`POST /b/home`). Used by the grid, automation and most older features.
 

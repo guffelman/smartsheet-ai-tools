@@ -13,14 +13,16 @@ See docs/private-api/ for the endpoint reference.
 """
 import datetime
 import json
+import os
 import subprocess
 
 WEBOP = "/b/home?formName=webop&formAction={action}&to=68000"
 READS = {"GetWorkflowsBySheet"}
+HOSTS = {"us": "app.smartsheet.com", "eu": "app.smartsheet.eu", "au": "app.smartsheet.au", "gov": "app.smartsheetgov.com"}
 
 FETCH_JS = """(async () => {
-  if (location.host !== 'app.smartsheet.com' || !window.clientState || !window.clientState.sessionKey)
-    return JSON.stringify({status: 0, text: 'tab is not on a signed-in app.smartsheet.com page'});
+  if (location.host !== %(host)s || !window.clientState || !window.clientState.sessionKey)
+    return JSON.stringify({status: 0, text: 'tab is not on a signed-in Smartsheet page for this region'});
   const init = {method: %(method)s, headers: {'Accept': 'application/json', 'x-smar-xsrf': window.clientState.sessionKey}};
   const body = %(body)s;
   if (body !== null) { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(body); }
@@ -29,6 +31,13 @@ FETCH_JS = """(async () => {
   const r = await fetch(versioned, init);
   return JSON.stringify({status: r.status, text: await r.text()});
 })()"""
+
+
+def web_host():
+    region = os.environ.get("SS_REGION", "").lower() or "us"
+    if region not in HOSTS:
+        raise WebError(f"SS_REGION is '{region}'; use one of {', '.join(HOSTS)}")
+    return HOSTS[region]
 
 
 def _sheets(node):
@@ -54,10 +63,21 @@ class WebApp:
         self.workspaces = {int(w) for w in allowed_workspaces}
         self.assets = {int(a) for a in allowed_assets}
 
+    def _eval(self, js, timeout):
+        """Run JavaScript in the session's tab. agent-browser starts a browser for an unknown session, so that is refused first."""
+        run = lambda *argv: subprocess.run(["agent-browser", *argv], capture_output=True, text=True, timeout=timeout)
+        try:
+            found = run("session", "list", "--json")
+        except FileNotFoundError:
+            raise WebError("agent-browser is not installed; automations need it (https://github.com/vercel-labs/agent-browser)")
+        if found.returncode or self.session not in json.loads(found.stdout)["data"]["sessions"]:
+            raise WebError(f"no open browser session named '{self.session}'. Open one and sign in: "
+                           f"agent-browser --session {self.session} --headed open https://{web_host()}")
+        return run("--session", self.session, "eval", js)
+
     def _fetch(self, method, path, body=None):
-        js = FETCH_JS % {"method": json.dumps(method), "path": json.dumps(path), "body": json.dumps(body)}
-        run = subprocess.run(["agent-browser", "--session", self.session, "eval", js],
-                             capture_output=True, text=True, timeout=120)
+        js = FETCH_JS % {"host": json.dumps(web_host()), "method": json.dumps(method), "path": json.dumps(path), "body": json.dumps(body)}
+        run = self._eval(js, 120)
         if run.returncode:
             raise WebError(f"browser call failed: {run.stderr.strip()[:300]}")
         reply = json.loads(json.loads(run.stdout))
@@ -98,11 +118,12 @@ class WebApp:
 
     def version(self):
         """The web app version of the signed-in tab."""
-        js = "location.host === 'app.smartsheet.com' && window.clientState && window.clientState.sessionKey ? String(window.clientState.version) : ''"
-        run = subprocess.run(["agent-browser", "--session", self.session, "eval", js], capture_output=True, text=True, timeout=60)
+        host = web_host()
+        js = f"location.host === {json.dumps(host)} && window.clientState && window.clientState.sessionKey ? String(window.clientState.version) : ''"
+        run = self._eval(js, 60)
         found = json.loads(run.stdout) if not run.returncode and run.stdout.strip() else ""
         if not found:
-            raise WebError("no signed-in app.smartsheet.com tab in this browser session")
+            raise WebError(f"no signed-in {host} tab in this browser session")
         return found
 
     def sheets_near(self, permalink_token):

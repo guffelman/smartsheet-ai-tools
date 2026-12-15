@@ -37,6 +37,13 @@ class GuardTest(unittest.TestCase):
         self.assertEqual([m for m, _ in self.calls], ["GET", "PUT"])
         self.assertEqual(len(os.listdir(os.path.join(ss_api.LOGS, "backups"))), 1)
 
+    def test_region_picks_the_api_host(self):
+        for region, host in (("", "api.smartsheet.com"), ("EU", "api.smartsheet.eu"), ("au", "api.smartsheet.au"), ("gov", "api.smartsheetgov.com")):
+            with mock.patch.dict(os.environ, {"SS_REGION": region}):
+                self.assertEqual(ss_api.api_base(), f"https://{host}/2.0")
+        with mock.patch.dict(os.environ, {"SS_REGION": "mars"}), self.assertRaises(ss_api.Refused):
+            ss_api.Client(token="test")
+
 
 if __name__ == "__main__":
     unittest.main()

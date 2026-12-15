@@ -124,7 +124,7 @@ def convert(title, kind, values, dates=None):
     elif kind in ("TEXT_NUMBER", "PICKLIST", "CONTACT_LIST"):
         one = lambda v: v
     else:
-        raise DataError(f"'{title}' is a {kind} column, which import can't fill")
+        raise DataError(f"'{title}' is a {kind} column, which these tools can't fill")
     out = []
     for n, v in enumerate(values, 1):
         value = one(v) if v else None

@@ -10,12 +10,14 @@ import shlex
 import sys
 
 import automation
+import rowedit
 import ss_api
 import tabular
 import ui
 from ss_web import Refused as WebRefused, WebApp, WebError
 
 BATCH = 500
+DELETE_BATCH = 100
 PAGE = 1000
 STALE_DAYS = 90
 DOCS = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "docs", "private-api")
@@ -218,8 +220,12 @@ def import_csv(args):
             overrides[title] = kind.upper()
         columns = tabular.new_columns(headers, rows, overrides, args.dates)
         name = args.name or os.path.splitext(os.path.basename(args.file))[0][:50]
-        need_targets()
-        ws_name, ws_id = pick_workspace(args.workspace)
+        unready = args.dry_run and not args.workspace and not os.path.exists(ss_api.TARGETS)
+        if unready:
+            ws_name = ss_api.SANDBOX_NAME
+        else:
+            need_targets()
+            ws_name, ws_id = pick_workspace(args.workspace)
         if any(name in targets()[t].get("sheets", {}) for t in ("sandbox", "live")):
             raise CliError(f"a sheet named '{name}' is already listed. Use --name for a new one or --sheet to add to it.")
         where = f"create '{name}' in '{ws_name}'"
@@ -235,7 +241,10 @@ def import_csv(args):
             ui.table(["Column", "Type", "First value"], [[c["title"], c["type"], next((r[i] for r in rows if r[i]), "")] for i, c in enumerate(columns)])
         emit(args, plan, pretty)
     if args.dry_run:
-        return ui.note("Dry run: nothing was written.")
+        ui.note("Dry run: nothing was written.")
+        if not args.sheet and unready:
+            ui.note("Run 'smartsheet setup' before the import itself. It creates that workspace.")
+        return
 
     api = api or api_client()
     if not args.sheet:
@@ -260,6 +269,132 @@ def import_csv(args):
     emit(args, result, lambda: ui.ok(f"imported {len(bodies)} rows into '{sheet['name']}': {sheet['permalink']}"))
     if after != expected:
         raise CliError(f"the sheet has {after} rows but {expected} were expected; check it before importing again")
+
+
+# ---------------------------------------------------------------- rows
+
+def count(n, noun="row"):
+    return f"{n} {noun}{'' if n == 1 else 's'}"
+
+
+def row_data(sheet, rows):
+    return [{"id": r["id"], "rowNumber": r["rowNumber"], "cells": cells}
+            for r, cells in zip(rows, tabular.records(dict(sheet, rows=rows)))]
+
+
+def row_table(sheet, rows):
+    titles = [c["title"] for c in sheet["columns"]]
+    ui.table(["Row", "ID"] + titles, [[r["rowNumber"], r["id"]] + [tabular.csv_text(v) for v in r["cells"].values()]
+                                      for r in row_data(sheet, rows)], limit=24)
+
+
+def rows_list(args):
+    sheet = full_sheet(api_client(), args.sheet)
+    rows = rowedit.select(sheet, args.where, args.id, args.dates)
+    emit(args, row_data(sheet, rows), lambda: row_table(sheet, rows))
+
+
+def matching(args, sheet):
+    rows = rowedit.select(sheet, args.where, args.id, args.dates)
+    if not rows:
+        raise CliError("no rows match")
+    return rows
+
+
+def confirm_plan(args, api, action, plan, extra):
+    """Return the plan to carry out, or None after a dry run.
+
+    `plan(sheet)` gives (rows, changes, what to send). It is worked out again after the typed
+    prompt and the backup, because the sheet can change while a person is answering.
+    """
+    if not args.where and not args.id:
+        raise CliError("say which rows with --where or --id")
+    sheet = full_sheet(api, args.sheet)
+    rows, changes, send = plan(sheet)
+    code = rowedit.plan_code(action, sheet, rows, changes)
+    if args.dry_run:
+        def pretty():
+            print(ui.paint(ui.clean(f"{action} {count(len(rows))} on '{sheet['name']}'"), "bold") + "\n")
+            row_table(sheet, rows)
+        emit(args, {"action": action, "count": len(rows), "expect": code, **extra(rows, changes), "rows": row_data(sheet, rows)}, pretty)
+        ui.note(f"Dry run: nothing was written. To go ahead, replace --dry-run with --expect {code}")
+        return None
+    stale = CliError(f"this would {action} {count(len(rows))}, which is not what --expect came from. Nothing was written. Run it with --dry-run again.")
+    if args.expect != code:
+        raise stale if args.expect else CliError("run it with --dry-run first, then pass the --expect code it prints")
+    need_targets()
+    try:
+        api.authorize_sheet(sheet["id"])
+    except OSError as e:
+        raise CliError(f"nothing was written. A live sheet needs a person at a terminal to type its name, and the backup has to succeed first ({e}).")
+    sheet = full_sheet(api, str(sheet["id"]))
+    rows, changes, send = plan(sheet)
+    if rowedit.plan_code(action, sheet, rows, changes) != code:
+        raise stale
+    return sheet, rows, changes, send
+
+
+def rows_update(args):
+    api = api_client()
+
+    def plan(sheet):
+        rows = matching(args, sheet)
+        changes = rowedit.parse_set(args.set, sheet["columns"], args.dates)
+        rowedit.check_replaceable(rows, changes)
+        return rows, changes, rowedit.update_bodies(rows, changes)
+
+    def extra(rows, changes):
+        ui.note("Set " + ", ".join(f"{c['title']} = {tabular.csv_text(v) or '(blank)'}" for c, v in changes))
+        for c, v in changes:
+            if c.get("options") and v != "" and str(v) not in c["options"]:
+                ui.note(f"'{v}' is not one of the choices in '{c['title']}': {', '.join(c['options'])}", "yellow")
+        return {"set": {c["title"]: v for c, v in changes}}
+    ready = confirm_plan(args, api, "update", plan, extra)
+    if not ready:
+        return
+    sheet, rows, changes, bodies = ready
+    for start in range(0, len(bodies), BATCH):
+        batch = bodies[start:start + BATCH]
+        try:
+            api.write("PUT", f"/sheets/{sheet['id']}/rows", batch, rows=len(batch))
+        except (ss_api.ApiError, OSError) as e:
+            raise CliError(f"stopped after {start} of {count(len(bodies))}: {e}. The failed batch may still have been saved. "
+                           "Check with 'smartsheet rows list' before running it again.")
+        ui.progress(start + len(batch), len(bodies), "Updating")
+    ids = [r["id"] for r in rows]
+    wrong = rowedit.not_saved(full_sheet(api, str(sheet["id"])), ids, changes)
+    if wrong:
+        raise CliError(f"{len(wrong)} of {count(len(ids))}: reads back differently: {', '.join(map(str, wrong[:10]))}")
+    emit(args, {"sheetId": sheet["id"], "updated": ids}, lambda: ui.ok(f"updated {count(len(ids))} on '{sheet['name']}'"))
+
+
+def rows_delete(args):
+    api = api_client()
+
+    def plan(sheet):
+        chosen = matching(args, sheet)
+        rows, top = rowedit.with_children(sheet, chosen)
+        if args.dry_run and len(rows) > len(chosen):
+            ui.note(f"This includes {count(len(rows) - len(chosen), 'child row')}, which Smartsheet deletes with their parent.", "yellow")
+        return rows, (), top
+    ready = confirm_plan(args, api, "delete", plan, lambda rows, changes: {})
+    if not ready:
+        return ui.note("The backup can't restore attachments or comments on these rows.")
+    sheet, rows, _, top = ready
+    for start in range(0, len(top), DELETE_BATCH):
+        batch = top[start:start + DELETE_BATCH]
+        try:
+            api.write("DELETE", f"/sheets/{sheet['id']}/rows?ids={','.join(map(str, batch))}&ignoreRowsNotFound=false", rows=len(batch))
+        except (ss_api.ApiError, OSError) as e:
+            raise CliError(f"stopped after {start} of {len(top)} top-level rows: {e}. The failed batch may still have been deleted. "
+                           "Check with 'smartsheet rows list' before running it again.")
+        ui.progress(start + len(batch), len(top), "Deleting")
+    ids = {r["id"] for r in rows}
+    left = ids & {r["id"] for r in full_sheet(api, str(sheet["id"]))["rows"]}
+    if left:
+        raise CliError(f"{len(left)} of {count(len(ids))} still on the sheet: {', '.join(map(str, sorted(left)[:10]))}")
+    emit(args, {"sheetId": sheet["id"], "deleted": sorted(ids)},
+         lambda: ui.ok(f"deleted {count(len(ids))} from '{sheet['name']}'; a copy of the sheet is in {os.path.join(ss_api.LOGS, 'backups')}"))
 
 
 # ---------------------------------------------------------------- automations
@@ -397,9 +532,9 @@ def doctor(args):
         return f"all verified within {STALE_DAYS} days"
     run("endpoint notes", docs)
     emit(args, results, lambda: ui.table(["Check", "Result", "Detail"],
-         [[r["check"], "ok" if r["ok"] else "FAILED", r["detail"]] for r in results], limit=110))
+         [[r["check"], "ok" if r["ok"] else "FAILED", r["detail"]] for r in results], limit=240))
     if not all(r["ok"] for r in results):
-        ui.note("To repair a failed check, follow skills/smartsheet-maintain/SKILL.md")
+        ui.note("To repair a failed check, follow .claude/skills/smartsheet-maintain/SKILL.md")
         return 1
 
 
@@ -411,6 +546,9 @@ MENU = [
     ("Import a CSV into a new sheet", ["import"], [("CSV file", None, True), ("Sheet name (blank for the file name)", "--name", False),
                                                    ("Workspace (blank for the sandbox)", "--workspace", False)]),
     ("Add CSV rows to a sheet", ["import"], [("CSV file", None, True), ("Sheet name, link or ID", "--sheet", True)]),
+    ("Show a sheet's rows", ["rows", "list"], [("Sheet name, link or ID", None, True), ("Only if (Status=Done, blank for all)", "--where", False)]),
+    ("Preview a change to rows", ["rows", "update", "--dry-run"], [("Sheet name, link or ID", None, True),
+        ("Which rows (Status=Open, Owner is blank)", "--where", True), ("Change to make (Status=Done)", "--set", True)]),
     ("Export a sheet", ["export", "--excel-safe"], [("Sheet name, link or ID", None, True), ("File (blank for <sheet name>.csv)", "-o", False)]),
     ("List a sheet's automations", ["automation", "list"], [("Sheet name, link or ID", None, True)]),
     ("Add an alert to a sheet", ["automation", "add"], [("Sheet name, link or ID", None, True), ("Rule name", "--name", True),
@@ -445,7 +583,7 @@ def menu(ask=input):
 
 
 def parser():
-    p = argparse.ArgumentParser(prog="smartsheet", description="Sheets, CSV import and export, and automations. Run with no arguments for a menu.")
+    p = argparse.ArgumentParser(prog="smartsheet", description="Sheets, rows, CSV import and export, and automations. Run with no arguments for a menu.")
     sub = p.add_subparsers(dest="command", required=True)
 
     def add(to, name, run, text, dry=False):
@@ -479,6 +617,18 @@ def parser():
     c.add_argument("--type", action="append", default=[], metavar="COLUMN=TYPE", help=f"set a column type: {', '.join(tabular.CREATABLE)}")
     c.add_argument("--dates", choices=tuple(tabular.DATE_FORMATS), help="date order when the file is ambiguous")
     c.add_argument("--skip-rows", type=int, default=0, help="skip this many data rows, to continue a stopped import")
+    edit = sub.add_parser("rows", help="list, change and delete rows").add_subparsers(dest="action", required=True)
+    for name, run, text in (("list", rows_list, "list rows with their IDs"), ("update", rows_update, "change cells on the rows that match"),
+                            ("delete", rows_delete, "delete the rows that match, and their child rows")):
+        c = add(edit, name, run, text, dry=name != "list")
+        c.add_argument("sheet", help="name, link or ID")
+        c.add_argument("--where", action="append", default=[], help="'Status=Done', 'Status!=Done', 'Owner is blank', 'Done is checked'; repeat for 'and'")
+        c.add_argument("--id", action="append", type=int, default=[], help="a row ID from 'rows list'; repeat for more")
+        if name == "update":
+            c.add_argument("--set", action="append", required=True, metavar="COLUMN=VALUE", help="new value, or 'Column=' to clear it; repeat for more")
+        c.add_argument("--dates", choices=tuple(tabular.DATE_FORMATS), help="date order when a date is ambiguous")
+        if name != "list":
+            c.add_argument("--expect", metavar="CODE", help="the code the dry run printed; needed to write")
     rules = sub.add_parser("automation", help="list, add and delete a sheet's automations").add_subparsers(dest="action", required=True)
     c = add(rules, "list", rules_list, "list a sheet's automations")
     c.add_argument("sheet", help="name, link or ID")
@@ -512,7 +662,7 @@ def main(argv=None):
                 return 0
         args = parser().parse_args(argv)
         return args.run(args) or 0
-    except (CliError, tabular.DataError, automation.RuleError, ss_api.ApiError, ss_api.Refused, WebError, WebRefused, OSError) as e:
+    except (CliError, tabular.DataError, automation.RuleError, rowedit.RowError, ss_api.ApiError, ss_api.Refused, WebError, WebRefused, OSError) as e:
         ui.fail(str(e))
         return 1
     except (KeyboardInterrupt, EOFError):

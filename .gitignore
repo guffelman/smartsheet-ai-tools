@@ -4,7 +4,8 @@ __pycache__/
 *.db*
 *.log
 .DS_Store
-.claude/
+.claude/*
+!.claude/skills/
 bridge-builder/bridge-builder.config.json
 bridge-builder/data/
 bridge-builder/flows/

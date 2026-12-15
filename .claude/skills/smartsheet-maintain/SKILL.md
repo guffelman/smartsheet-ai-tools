@@ -19,6 +19,7 @@ The public API is versioned and rarely breaks. The web app and Bridge endpoints 
 | `errorCode -2` | Session key missing or renamed | Check where the page keeps it (`window.clientState`) |
 | `errorCode -14` | Version missing or renamed | Same, for `clientState.version` |
 | `errorCode 502`, HTTP 500 | Request body changed | Capture it again, section 2 |
+| HTTP 400, code 40005 | A required header is missing | Compare header names with the web app's own request, section 2 |
 | HTTP 404 or 501 on a private route | Endpoint moved or removed | Check the public API first, then capture again |
 | `no longer returns ...`, `KeyError` | Reply changed | Capture it again, then fix the reader |
 | `reads back differently` | Saved, but not as sent | Open the rule in Smartsheet, compare, fix the builder |

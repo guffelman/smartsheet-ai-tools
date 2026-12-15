@@ -76,9 +76,19 @@ class WebApp:
 
     def webop(self, action, body):
         """POST a /b/home form action that takes a JSON body. Raises on a non-zero errorCode."""
-        if action not in READS and int(body.get("sheetID") or body.get("workflow", {}).get("sheetID") or 0) not in self.allowed:
-            raise Refused(f"{action} refused: its sheet is not in allowed_sheets")
+        if action not in READS:
+            self._check_save(action, body)
         return self._checked(action, body)
+
+    def _check_save(self, action, body):
+        if action != "SaveWorkflow" or set(body) != {"workflow"}:
+            raise Refused(f"{action} refused: webop() only writes a SaveWorkflow body holding just `workflow`")
+        workflow = body["workflow"]
+        sheet_id = int(workflow.get("sheetID") or 0)
+        if sheet_id not in self.allowed:
+            raise Refused(f"{action} refused: its sheet is not in allowed_sheets")
+        if workflow.get("id") is not None and workflow["id"] not in {f["id"] for f in self.workflows(sheet_id)["workflows"]}:
+            raise Refused(f"{action} refused: workflow {workflow['id']} is not on sheet {sheet_id}")
 
     def _checked(self, action, body):
         out = self._fetch("POST", WEBOP.format(action=action), body)

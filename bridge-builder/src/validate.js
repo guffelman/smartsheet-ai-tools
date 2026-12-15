@@ -1,8 +1,8 @@
 // Checks a compact workflow document before it is compiled or pushed.
 // Findings: { level: 'error' | 'warning', code, state?, message }.
 import { readFileSync } from 'node:fs';
-import { resolveModule } from './format.js';
-import { isPlainObject, kindOf } from './wrap.js';
+import { compile, resolveModule } from './format.js';
+import { isPlainObject, isWrapper, kindOf } from './wrap.js';
 
 const catalog = JSON.parse(readFileSync(new URL('./catalog.json', import.meta.url), 'utf8'));
 const PLUGIN_NAMES = new Set(Object.values(catalog.plugins));
@@ -32,16 +32,14 @@ function runs(s) {
   return out;
 }
 
-function literalSheets(s) {
-  const out = [];
-  for (const spec of stepsOf(s)) {
-    for (const [field, v] of Object.entries(spec[moduleKey(spec)] ?? {})) {
-      if (!SHEET_FIELDS.has(field)) continue;
-      const value = isPlainObject(v) && '$v' in v ? v.$v : v;
-      out.push(kindOf(value) === 'ref' ? { ref: value } : { id: String(value) });
+function* sheetValues(v) {
+  if (Array.isArray(v)) for (const x of v) yield* sheetValues(x);
+  else if (isPlainObject(v)) {
+    for (const [field, x] of Object.entries(v)) {
+      if (SHEET_FIELDS.has(field)) yield isWrapper(x) ? x.value : x;
+      else yield* sheetValues(x);
     }
   }
-  return out;
 }
 
 export function validate(doc, index, workspace, opts = {}) {
@@ -60,7 +58,10 @@ export function validate(doc, index, workspace, opts = {}) {
   if (!known.has(doc.start)) add('error', 'missing-start', null, `start state "${doc.start}" does not exist`);
 
   for (const [name, s] of Object.entries(doc.states)) {
-    if (s.raw) continue;
+    if (s.raw) {
+      if ([...strings(s.raw)].some(x => x.includes('<redacted'))) add('error', 'redacted-value', name, `"${name}" contains a redacted value; put the real value back before pushing`);
+      continue;
+    }
     for (const target of asList(s.next)) {
       if (!known.has(target)) add('error', 'missing-state', target, `"${name}" goes to "${target}", which does not exist`);
     }
@@ -93,11 +94,17 @@ export function validate(doc, index, workspace, opts = {}) {
     }
     if (bad.delete('redacted')) add('error', 'redacted-value', name, `"${name}" contains a redacted value; put the real value back before pushing`);
     for (const why of bad) add('error', 'bad-reference', name, why);
+  }
 
-    if (opts.sandboxSheets) {
-      for (const sh of literalSheets(s)) {
-        if (sh.id !== undefined && !opts.sandboxSheets.includes(sh.id)) add('error', 'sheet-not-allowed', name, `sheet ${sh.id} is not a sandbox sheet`);
-        if (sh.ref !== undefined) add('warning', 'sheet-unchecked', name, `sheet comes from ${sh.ref}; make sure it resolves to a sandbox sheet`);
+  // Sheets are checked on the compiled workflow, which is exactly what gets pushed.
+  if (opts.sandboxSheets) {
+    let transits = {};
+    try { transits = compile(doc, index, workspace).transits; } catch (e) { add('error', 'compile-failed', null, e.message); }
+    for (const [n, t] of Object.entries(transits)) {
+      const name = expanded.get(n) ?? n;
+      for (const value of sheetValues((t.runModules ?? []).map(m => m.moduleData))) {
+        if (kindOf(value) === 'ref') add('warning', 'sheet-unchecked', name, `sheet comes from ${value}; make sure it resolves to a sandbox sheet`);
+        else if (!opts.sandboxSheets.includes(String(value))) add('error', 'sheet-not-allowed', name, `sheet ${JSON.stringify(value)} is not a sandbox sheet`);
       }
     }
   }

@@ -8,7 +8,9 @@ workflow starts failing.
     ./run                    # dashboard on http://localhost:8787
     ./run sweep-once         # one collection pass, no server
 
-The dashboard has no sign-in and shows workflow names and error text. Keep it on a trusted network.
+The dashboard has no sign-in and shows workflow names and error text. It listens on 127.0.0.1 unless
+`BIND_HOST` says otherwise. The Docker image listens on every interface, so publish its port as
+`-p 127.0.0.1:8787:8787` or put it behind a proxy that signs people in.
 
 Email goes through Microsoft Graph: set `NOTIFIER=graph`, `ALERT_TO`, the `GRAPH_*` values in
 `.env.example` and `GRAPH_CLIENT_SECRET`.

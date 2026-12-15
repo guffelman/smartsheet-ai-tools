@@ -20,6 +20,8 @@ test('the streak counts failures since the last success', () => {
 test('config needs a host on the Bridge domain', () => {
   Object.assign(config, { key: 'k', host: '' });
   assert.throws(assertConfig, /BRIDGE_HOST is not set/);
-  config.host = 'example.com';
-  assert.throws(assertConfig, /not allowlisted/);
+  for (const host of ['example.com', 'example.com/x.bridge.smartsheet.com', 'example.com#.bridge.smartsheet.com']) {
+    config.host = host;
+    assert.throws(assertConfig, /not allowlisted/);
+  }
 });

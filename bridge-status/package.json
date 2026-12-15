@@ -7,6 +7,6 @@
   "scripts": {
     "start": "node src/server.js",
     "sweep": "node src/sweep-once.js",
-    "test": "node --test"
+    "test": "node --test test/*.test.js"
   }
 }

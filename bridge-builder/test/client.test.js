@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readdirSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Bridge } from '../src/client.js';
+import { Bridge, loadConfig } from '../src/client.js';
 
 function setup(responses) {
   const dir = mkdtempSync(join(tmpdir(), 'bb-'));
@@ -65,4 +65,21 @@ test('a missing host is reported before any request', async () => {
   bridge.config.host = '';
   await assert.rejects(bridge.workspaces(), /BRIDGE_HOST is not set/);
   assert.equal(calls.length, 0);
+});
+
+test('restore refuses a snapshot whose id is not the live workflow in the sandbox', async () => {
+  const live = { objectUUID: 'U-1', intent: 'Flow', workspace: 'SANDBOX' };
+  const { bridge, calls, dir } = setup([{ status: 200, body: live }, { status: 200, body: live }]);
+  const file = join(dir, 'snap.json');
+  writeFileSync(file, JSON.stringify({ ...live, objectUUID: 'U-PROD' }));
+  await assert.rejects(bridge.restore('SANDBOX', file), /REFUSED/);
+  assert.deepEqual(calls.map(c => c.method), ['GET']);
+  writeFileSync(file, JSON.stringify(live));
+  await bridge.restore('SANDBOX', file);
+  assert.deepEqual(calls.map(c => c.method), ['GET', 'GET', 'PUT']);
+});
+
+test('a host that only ends like Bridge is refused', () => {
+  process.env.BRIDGE_HOST = 'example.com/x.bridge.smartsheet.com';
+  try { assert.throws(() => loadConfig('missing.json'), /host not allowed/); } finally { delete process.env.BRIDGE_HOST; }
 });

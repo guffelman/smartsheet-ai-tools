@@ -10,7 +10,8 @@ workflow starts failing.
 
 The dashboard has no sign-in and shows workflow names and error text. It listens on 127.0.0.1 unless
 `BIND_HOST` says otherwise. The Docker image listens on every interface, so publish its port as
-`-p 127.0.0.1:8787:8787` or put it behind a proxy that signs people in.
+`-p 127.0.0.1:8787:8787` or put it behind a proxy that signs people in. To reach it under another name, add that name to
+`ALLOWED_HOSTS`.
 
 Email goes through Microsoft Graph: set `NOTIFIER=graph`, `ALERT_TO`, the `GRAPH_*` values in
 `.env.example` and `GRAPH_CLIENT_SECRET`.

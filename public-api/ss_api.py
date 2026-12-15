@@ -166,6 +166,10 @@ class Client:
         self._prepare(kind, obj_id, tier, name)
         return self._logged(tier, method, path, body, rows)
 
+    def authorize_sheet(self, sheet_id):
+        """Apply the write rules to a sheet that is about to be changed another way."""
+        self._prepare(*write_target(f"/sheets/{sheet_id}"))
+
     def _logged(self, tier, method, path, body, rows):
         try:
             out = self._call(method, path, body)

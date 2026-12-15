@@ -3,6 +3,7 @@ const num = (v, d) => (v === undefined || v === '' ? d : Number(v));
 export const HOST_OK = /^[a-z0-9-]+(\.[a-z0-9-]+)*\.bridge\.smartsheet\.com$/i;
 
 export const config = {
+  allowedHosts: (process.env.ALLOWED_HOSTS || 'localhost,127.0.0.1,::1').split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
   bindHost: process.env.BIND_HOST || '127.0.0.1',
   host: process.env.BRIDGE_HOST || '',
   key: process.env.BRIDGE_KEY || '',

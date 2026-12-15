@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import YAML from 'yaml';
 import { Bridge, loadConfig } from './client.js';
 import { buildIndex, compile, decompile } from './format.js';
-import { validate } from './validate.js';
+import { uncheckedSheets, validate } from './validate.js';
 
 const CORPUS = 'data/corpus';
 const USAGE = `usage:
@@ -130,6 +130,7 @@ const commands = {
 
   async restore([file]) {
     const record = JSON.parse(readFileSync(file, 'utf8'));
+    for (const { state, value } of uncheckedSheets(record.transits)) console.error(`warning [${state}]: sheet comes from ${value}; make sure it resolves to a sandbox sheet`);
     await bridge.restore(record.workspace, file);
     console.log(`restored ${record.intent} from ${file}`);
   }

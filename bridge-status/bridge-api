@@ -9,10 +9,7 @@ DENY='(trigger|webhook|/hook|/start|/stop|/execute|/exec|/invoke|/enable|/disabl
 
 die() { printf 'bridge-api: REFUSED: %s\n' "$1" >&2; exit 1; }
 
-case "$HOST" in
-  *.bridge.smartsheet.com) ;;
-  *) die "host not allowlisted: $HOST" ;;
-esac
+[[ "$HOST" =~ ^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.bridge\.smartsheet\.com$ ]] || die "host not allowlisted: $HOST"
 
 log() { printf '%s\t%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" "$2" >> "$AUDIT"; }
 

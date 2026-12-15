@@ -79,12 +79,19 @@ function payload() {
   };
 }
 
-const server = createServer(async (req, res) => {
-  const url = new URL(req.url, `http://${req.headers.host}`);
+const LOOPBACK = ['127.0.0.1', 'localhost', '::1'];
+const hostName = h => String(h ?? '').replace(/:\d+$/, '').replace(/^\[|\]$/g, '').toLowerCase();
+
+async function handle(req, res) {
   const send = (code, body, type = 'application/json') => {
     res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store' });
     res.end(typeof body === 'string' ? body : JSON.stringify(body));
   };
+
+  // A page on another site can point its own name at 127.0.0.1, so a loopback server checks Host.
+  if (LOOPBACK.includes(config.bindHost) && !LOOPBACK.includes(hostName(req.headers.host))) return send(403, { error: 'host not allowed' });
+  let url;
+  try { url = new URL(req.url, 'http://localhost'); } catch { return send(400, { error: 'bad request' }); }
 
   if (url.pathname === '/api/state') return send(200, payload());
   if (url.pathname === '/api/sweep' && req.method === 'POST') {
@@ -99,10 +106,18 @@ const server = createServer(async (req, res) => {
   } catch {
     return send(404, { error: 'not found' });
   }
+}
+
+const server = createServer((req, res) => {
+  handle(req, res).catch(err => {
+    console.error(`[http] ${err.message}`);
+    if (!res.headersSent) res.writeHead(500, { 'content-type': 'application/json' });
+    res.end('{"error":"internal error"}');
+  });
 });
 
-server.listen(config.port, () => {
-  console.log(`bridge-status on http://localhost:${config.port}  (tz ${config.tz}, sweep every ${config.sweepIntervalMs / 1000}s)`);
+server.listen(config.port, config.bindHost, () => {
+  console.log(`bridge-status on http://${config.bindHost}:${config.port}  (tz ${config.tz}, sweep every ${config.sweepIntervalMs / 1000}s)`);
   runSweep('startup');
   setInterval(() => runSweep('timer'), config.sweepIntervalMs);
 });

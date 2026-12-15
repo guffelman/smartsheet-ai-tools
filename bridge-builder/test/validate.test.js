@@ -54,3 +54,15 @@ test('in sandbox mode, sheets outside the allowlist and redacted values are erro
   assert.deepEqual(codes(r), ['error:redacted-value:Post', 'error:sheet-not-allowed:GetRow']);
   assert.deepEqual(validate(good(), index, 'WS', { sandboxSheets: ['111'] }), []);
 });
+
+test('raw states and raw field values cannot hide a sheet or a redacted value', () => {
+  const opts = { sandboxSheets: ['111'] };
+  const rawField = good();
+  rawField.states.GetRow.run[0].get_row.sheet = { $t: 'NUMBER', $v: 111, $raw: 222 };
+  assert.ok(codes(validate(rawField, index, 'WS', opts)).includes('error:sheet-not-allowed:GetRow'));
+  const rawState = good();
+  rawState.states.Post = { raw: { nextState: [], answer: '<redacted>', runModules: [{ moduleID: 'get_row', moduleData: { sheetID: { value: 222, type: 'NUMBER', isArray: false } } }] } };
+  const found = codes(validate(rawState, index, 'WS', opts));
+  assert.ok(found.includes('error:sheet-not-allowed:Post'));
+  assert.ok(found.includes('error:redacted-value:Post'));
+});

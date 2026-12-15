@@ -13,16 +13,18 @@ export function createNotifier(name = config.notifier) {
   return make();
 }
 
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`).replaceAll('&#38;', '&amp;');
+
 export function renderFailureEmail(transitions, tz) {
   const fmt = ms => ms === null ? 'never' :
     new Intl.DateTimeFormat('en-US', { timeZone: tz, dateStyle: 'medium', timeStyle: 'short' }).format(new Date(ms));
 
   const rows = transitions.map(t => `
     <tr>
-      <td style="padding:6px 12px;border-bottom:1px solid #ddd"><a href="${t.url}"><strong>${t.intent}</strong></a></td>
-      <td style="padding:6px 12px;border-bottom:1px solid #ddd">${t.space}</td>
-      <td style="padding:6px 12px;border-bottom:1px solid #ddd;font-family:monospace">${t.failingStep || ''}${t.failingModule ? ` / ${t.failingModule}` : ''}</td>
-      <td style="padding:6px 12px;border-bottom:1px solid #ddd">${t.errorMessage || ''}</td>
+      <td style="padding:6px 12px;border-bottom:1px solid #ddd"><a href="${esc(t.url)}"><strong>${esc(t.intent)}</strong></a></td>
+      <td style="padding:6px 12px;border-bottom:1px solid #ddd">${esc(t.space)}</td>
+      <td style="padding:6px 12px;border-bottom:1px solid #ddd;font-family:monospace">${esc(t.failingStep || '')}${t.failingModule ? ` / ${esc(t.failingModule)}` : ''}</td>
+      <td style="padding:6px 12px;border-bottom:1px solid #ddd">${esc(t.errorMessage || '')}</td>
       <td style="padding:6px 12px;border-bottom:1px solid #ddd">${fmt(t.lastRunMs)}</td>
       <td style="padding:6px 12px;border-bottom:1px solid #ddd">${fmt(t.lastOkMs)}</td>
     </tr>`).join('');
@@ -31,7 +33,7 @@ export function renderFailureEmail(transitions, tz) {
   return {
     subject: `Bridge: ${n} workflow${n === 1 ? '' : 's'} started failing`,
     html: `<div style="font-family:system-ui,sans-serif">
-      <p>${n} Bridge workflow${n === 1 ? ' has' : 's have'} moved into a failing state. Times are ${tz}.</p>
+      <p>${n} Bridge workflow${n === 1 ? ' has' : 's have'} moved into a failing state. Times are ${esc(tz)}.</p>
       <table style="border-collapse:collapse;font-size:14px">
         <tr style="text-align:left;background:#f3f3f3">
           <th style="padding:6px 12px">Workflow</th><th style="padding:6px 12px">Workspace</th>

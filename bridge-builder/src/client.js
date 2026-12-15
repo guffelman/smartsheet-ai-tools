@@ -14,7 +14,7 @@ export function loadConfig(path = 'bridge-builder.config.json') {
     snapshotDir: file.snapshotDir ?? 'snapshots',
     auditLog: file.auditLog ?? '.bridge-audit.log'
   };
-  if (config.host && !/\.bridge\.smartsheet\.com$/.test(config.host)) throw new Error(`host not allowed: ${config.host}`);
+  if (config.host && !/^[a-z0-9-]+(\.[a-z0-9-]+)*\.bridge\.smartsheet\.com$/i.test(config.host)) throw new Error(`host not allowed: ${config.host}`);
   return config;
 }
 
@@ -106,6 +106,11 @@ export class Bridge {
     this.assertSandbox(space, `restoring ${snapshotFile}`);
     const record = JSON.parse(readFileSync(snapshotFile, 'utf8'));
     if (record.workspace !== space) throw new Error(`REFUSED: snapshot belongs to workspace ${record.workspace}`);
+    const live = await this.workflow(space, record.intent);
+    if (live?.workspace !== space || live.objectUUID !== record.objectUUID) {
+      throw new Error(`REFUSED: snapshot of "${record.intent}" does not match the live workflow in workspace ${space}`);
+    }
+    this.snapshot(space, record.intent, live);
     await this.request('PUT', `/api/conversation/${encodeURIComponent(record.objectUUID)}`, { space, body: record });
   }
 }

@@ -1,4 +1,4 @@
-import { config } from './config.js';
+import { config, HOST_OK } from './config.js';
 
 const PATHS = Object.freeze({
   workspace: '/api/query/workspace?pagination=1',
@@ -15,7 +15,7 @@ function guard(resource, body) {
   if (!Object.prototype.hasOwnProperty.call(PATHS, resource)) {
     throw new Error(`REFUSED: resource not allowlisted: ${resource}`);
   }
-  if (!/\.bridge\.smartsheet\.com$/.test(config.host)) {
+  if (!HOST_OK.test(config.host)) {
     throw new Error(`REFUSED: host not allowlisted: ${config.host}`);
   }
   if (body === null || typeof body !== 'object' || Array.isArray(body)) {
@@ -163,7 +163,7 @@ export async function findRun(space, intent, createNs) {
 export async function getRunDetail(requestUUID, objectUUID) {
   const path = `/api/request/${requestUUID}/conversation/${objectUUID}?workflowdata=true`;
   if (!RUN_DETAIL.test(path)) throw new Error(`REFUSED: run detail path failed shape check: ${path}`);
-  if (!/\.bridge\.smartsheet\.com$/.test(config.host)) throw new Error(`REFUSED: host not allowlisted: ${config.host}`);
+  if (!HOST_OK.test(config.host)) throw new Error(`REFUSED: host not allowlisted: ${config.host}`);
 
   const res = await fetch(`https://${config.host}${path}`, {
     method: 'GET',

@@ -1,6 +1,9 @@
 const num = (v, d) => (v === undefined || v === '' ? d : Number(v));
 
+export const HOST_OK = /^[a-z0-9-]+(\.[a-z0-9-]+)*\.bridge\.smartsheet\.com$/i;
+
 export const config = {
+  bindHost: process.env.BIND_HOST || '127.0.0.1',
   host: process.env.BRIDGE_HOST || '',
   key: process.env.BRIDGE_KEY || '',
   dbPath: process.env.DB_PATH || './data/bridge.db',
@@ -27,5 +30,5 @@ export const config = {
 export function assertConfig() {
   if (!config.key) throw new Error('BRIDGE_KEY is not set');
   if (!config.host) throw new Error('BRIDGE_HOST is not set (for example your-tenant.bridge.smartsheet.com)');
-  if (!/\.bridge\.smartsheet\.com$/.test(config.host)) throw new Error(`BRIDGE_HOST not allowlisted: ${config.host}`);
+  if (!HOST_OK.test(config.host)) throw new Error(`BRIDGE_HOST not allowlisted: ${config.host}`);
 }

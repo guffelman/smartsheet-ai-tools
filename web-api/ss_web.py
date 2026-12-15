@@ -27,6 +27,7 @@ FETCH_JS = """(async () => {
   const body = %(body)s;
   if (body !== null) { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(body); }
   const path = %(path)s;
+  if (path.startsWith('/2.0/')) init.headers['x-smar-trace-id'] = crypto.randomUUID();
   const versioned = path.startsWith('/b/home') ? path + '&ss_v=' + encodeURIComponent(window.clientState.version) : path;
   const r = await fetch(versioned, init);
   return JSON.stringify({status: r.status, text: await r.text()});

@@ -7,7 +7,7 @@ Returns each column's web app ID with its title, so nothing has to be matched by
 | Kind | read |
 | Safe to repeat | yes |
 | Public API equivalent | `GET /sheets/{id}/columns`, which returns public IDs only |
-| Last verified | 2026-11-24 |
+| Last verified | 2026-12-15 |
 
 ## Request
 
@@ -15,7 +15,8 @@ Returns each column's web app ID with its title, so nothing has to be matched by
 GET /2.0/grids/{sheetId}/columns?includeDeserializedFormulas=true
 ```
 
-Host is `app.smartsheet.com`. `sheetId` is the web app sheet ID. Needs `x-smar-xsrf`.
+Host is `app.smartsheet.com`. `sheetId` is the web app sheet ID. Needs `x-smar-xsrf` and `x-smar-trace-id` (any UUID).
+Without the second it returns HTTP 400, code 40005.
 
 ## Response
 

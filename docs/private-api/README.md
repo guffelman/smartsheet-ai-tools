@@ -79,7 +79,8 @@ x-smar-xsrf: <session key>
 A malformed body can also return HTTP 500 with an HTML error page and no envelope.
 
 **REST** (`/2.0/...` on `app.smartsheet.com`, not `api.smartsheet.com`). Same header, plain JSON,
-normal status codes. These are internal routes; only some match the public API.
+normal status codes. Send an `x-smar-trace-id` header too, any new UUID: since December 2026 some routes answer
+`400 INVALID_REQUEST` (code 40005) without it. These are internal routes; only some match the public API.
 
 **IDs.** The web app uses its own numeric IDs. They are not the public API IDs and cannot be
 converted by arithmetic.

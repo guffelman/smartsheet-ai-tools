@@ -69,6 +69,16 @@ class GuardTest(unittest.TestCase):
                     call()
         self.assertFalse([a for a in ran if "eval" in a])
 
+    def test_rest_calls_send_a_trace_id(self):
+        app, sent = WebApp("test"), []
+
+        def run(js, timeout):
+            sent.append(js)
+            return subprocess.CompletedProcess([], 0, json.dumps(json.dumps({"status": 200, "text": json.dumps({"columns": []})})), "")
+        app._eval = run
+        app.grid_columns(111)
+        self.assertIn("if (path.startsWith('/2.0/')) init.headers['x-smar-trace-id'] = crypto.randomUUID();", sent[0])
+
 
 if __name__ == "__main__":
     unittest.main()

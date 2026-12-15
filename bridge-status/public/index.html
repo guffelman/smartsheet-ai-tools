@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bridge Status</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="masthead">
+  <h1>Bridge Status</h1>
+  <p class="sweep" id="sweep">connecting</p>
+  <button id="refresh" type="button">Sweep now</button>
+</header>
+
+<main>
+  <section class="panel breakout" aria-labelledby="failing-h">
+    <h2 id="failing-h">Needs attention</h2>
+    <div id="failing"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="counts-h">
+    <h2 id="counts-h">Fleet</h2>
+    <ul class="counts" id="counts"></ul>
+  </section>
+
+  <section class="panel" aria-labelledby="feed-h">
+    <h2 id="feed-h">Runs as they land</h2>
+    <ol class="feed" id="feed"></ol>
+  </section>
+
+  <section class="panel" aria-labelledby="spaces-h">
+    <h2 id="spaces-h">Workspaces</h2>
+    <table class="spaces">
+      <thead><tr><th scope="col">Workspace</th><th scope="col">Flows</th><th scope="col">Failing</th><th scope="col">Idle</th></tr></thead>
+      <tbody id="spaces"></tbody>
+    </table>
+  </section>
+
+  <section class="panel meta" aria-labelledby="meta-h">
+    <h2 id="meta-h">Collector</h2>
+    <dl id="meta"></dl>
+  </section>
+</main>
+
+<script src="/app.js" type="module"></script>
+</body>
+</html>

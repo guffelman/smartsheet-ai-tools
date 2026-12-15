@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+HOST="${BRIDGE_HOST:-}"
+SELFDIR="$(cd "$(dirname "$0")" && pwd)"
+AUDIT="$SELFDIR/.bridge-audit.log"
+OK_KEYS='["filters","fromRecord","maxRecords","orderBy","page"]'
+DENY='(trigger|webhook|/hook|/start|/stop|/execute|/exec|/invoke|/enable|/disable|/cancel|/abort|/terminate|/delete|/remove|/create|/update|/reset|/rotate|/revoke|/run$|/run/|/run\?)'
+
+die() { printf 'bridge-api: REFUSED: %s\n' "$1" >&2; exit 1; }
+
+case "$HOST" in
+  *.bridge.smartsheet.com) ;;
+  *) die "host not allowlisted: $HOST" ;;
+esac
+
+log() { printf '%s\t%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" "$2" >> "$AUDIT"; }
+
+call() {
+  local method="$1" path="$2" space="$3" bodyfile="$4"
+  log "$method" "https://$HOST$path"
+  if [ "${BRIDGE_DRYRUN:-0}" = "1" ]; then
+    printf 'bridge-api: would %s https://%s%s  space=%s\n' "$method" "$HOST" "$path" "${space:-none}"
+    [ -n "$bodyfile" ] && printf 'body: %s\n' "$(cat "$bodyfile")"
+    return 0
+  fi
+  [ -n "${BRIDGE_KEY:-}" ] || die "BRIDGE_KEY is not set"
+  set -- -sS --proto "=https" --request "$method" --max-time 120 -H "Accept: application/json"
+  [ -n "$space" ] && set -- "$@" -H "x-converse-space: $space"
+  [ -n "$bodyfile" ] && set -- "$@" -H "Content-Type: application/json" --data-binary "@$bodyfile"
+  curl "$@" -H @<(printf 'x-converse-token: %s\n' "$BRIDGE_KEY") -w "\n<<HTTP %{http_code}>>\n" "https://$HOST$path"
+}
+
+cmd="${1:-}"; shift || true
+
+case "$cmd" in
+  get)
+    [ $# -eq 1 ] || die "usage: bridge-api get <path>"
+    path="$1"
+    case "$path" in /*) ;; *) die "path must start with /: $path" ;; esac
+    if printf '%s' "$path" | tr 'A-Z' 'a-z' | grep -Eq "$DENY"; then
+      die "path matches mutating denylist: $path"
+    fi
+    call GET "$path" "" ""
+    ;;
+  query)
+    resource="${1:-}"; space="${2:-}"
+    case "$resource" in
+      workspace)    path='/api/query/workspace?pagination=1' ;;
+      basectx)      path='/api/query/basectx?pagination=1' ;;
+      conversation) path='/api/query/conversation?pagination=1&metadata=true' ;;
+      request)      path='/api/query/request?pagination=1' ;;
+      *) die "query resource must be workspace|basectx|conversation|request, got: ${resource:-none}" ;;
+    esac
+    tmp="$(mktemp)"; trap 'rm -f "$tmp"' EXIT
+    cat > "$tmp"
+    jq -e 'type=="object"' "$tmp" >/dev/null 2>&1 || die "body is not a JSON object"
+    bad="$(jq -r --argjson ok "$OK_KEYS" '[keys[] | select(. as $k | $ok | index($k) | not)] | join(",")' "$tmp")"
+    [ -z "$bad" ] || die "body contains non-query keys: $bad"
+    call POST "$path" "$space" "$tmp"
+    ;;
+  *)
+    die "usage: bridge-api get <path> | bridge-api query <workspace|basectx|conversation> [space-uuid] < body.json"
+    ;;
+esac

@@ -1,0 +1,1004 @@
+{
+  "plugins": {
+    "28FF78B8-11C4-4731-BF06-73A826331083": "smartsheet",
+    "A3EADDD6-9E26-43E0-B8D0-FCC962CBA8E0": "date_time",
+    "1BD90A0C-D6E8-4807-8279-DDF61E7674F4": "call_api",
+    "A92E0D84-A802-445F-BB2E-C6F8C51FC8A8": "stringtools",
+    "678BFB37-AA9C-4952-ACEC-C53F824EFDD6": "arraymgmt",
+    "195E6956-E7B3-4200-B773-3F23AB9F8DCE": "google_translate",
+    "009AAC56-FC58-4B25-9FF7-C6754B4C2595": "utilities",
+    "1CCF5D92-8023-447E-8025-534D89E30841": "maths",
+    "date_time": "date_time",
+    "smartsheet": "smartsheet",
+    "stringtools": "stringtools"
+  },
+  "modules": {
+    "add_column|28FF78B8-11C4-4731-BF06-73A826331083": {
+      "moduleID": "add_column",
+      "pluginUUID": "28FF78B8-11C4-4731-BF06-73A826331083",
+      "plugin": "smartsheet",
+      "fields": {
+        "columnName": {
+          "ref": "DERIVED"
+        },
+        "index": {
+          "ref": "DERIVED"
+        },
+        "pickListSymbol": {
+          "lit": "ENUM"
+        },
+        "sheetID": {
+          "lit": "NUMBER",
+          "ref": "DERIVED"
+        },
+        "systemColumnType": {
+          "lit": "ENUM"
+        },
+        "type": {
+          "lit": "ENUM"
+        }
+      }
+    },
+    "add_entity|009AAC56-FC58-4B25-9FF7-C6754B4C2595": {
+      "moduleID": "add_entity",
+      "pluginUUID": "009AAC56-FC58-4B25-9FF7-C6754B4C2595",
+      "plugin": "utilities",
+      "fields": {
+        "entity": {
+          "lit": "NUMBER",
+          "ref": "DERIVED"
+        },
+        "name": {
+          "lit": "STRING"
+        },
+        "state": {
+          "lit": "STRING"
+        }
+      }
+    },
+    "add_row|28FF78B8-11C4-4731-BF06-73A826331083": {
+      "moduleID": "add_row",
+      "pluginUUID": "28FF78B8-11C4-4731-BF06-73A826331083",
+      "plugin": "smartsheet",
+      "fields": {
+        "advancedCells": {
+          "lit": "PARAM[]"
+        },
+        "basicCells": {
+          "lit": "MAP"
+        },
+        "options": {
+          "lit": "PARAM"
+        },
+        "options.location": {
+          "lit": "PARAM"
+        },
+        "options.location.bottom": {
+          "lit": "BOOLEAN"
+        },
+        "options.location.top": {
+          "lit": "BOOLEAN"
+        },
+        "options.overrideValidation": {
+          "lit": "BOOLEAN"
+        },
+        "sheet": {
+          "lit": "NUMBER",
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "add_to_array|678BFB37-AA9C-4952-ACEC-C53F824EFDD6": {
+      "moduleID": "add_to_array",
+      "pluginUUID": "678BFB37-AA9C-4952-ACEC-C53F824EFDD6",
+      "plugin": "arraymgmt",
+      "fields": {
+        "array": {
+          "ref": "DERIVED"
+        },
+        "arrayobject": {
+          "lit": "MAP"
+        }
+      }
+    },
+    "add|1CCF5D92-8023-447E-8025-534D89E30841": {
+      "moduleID": "add",
+      "pluginUUID": "1CCF5D92-8023-447E-8025-534D89E30841",
+      "plugin": "maths",
+      "fields": {
+        "add": {
+          "lit": "NUMBER",
+          "ref": "DERIVED"
+        },
+        "number": {
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "array_sort|678BFB37-AA9C-4952-ACEC-C53F824EFDD6": {
+      "moduleID": "array_sort",
+      "pluginUUID": "678BFB37-AA9C-4952-ACEC-C53F824EFDD6",
+      "plugin": "arraymgmt",
+      "fields": {
+        "array": {
+          "ref": "DERIVED"
+        },
+        "sortfield": {
+          "lit": "STRING"
+        },
+        "sortorder": {
+          "lit": "ENUM"
+        }
+      }
+    },
+    "check|A3EADDD6-9E26-43E0-B8D0-FCC962CBA8E0": {
+      "moduleID": "check",
+      "pluginUUID": "A3EADDD6-9E26-43E0-B8D0-FCC962CBA8E0",
+      "plugin": "date_time",
+      "fields": {
+        "condition": {
+          "lit": "ENUM"
+        },
+        "days": {
+          "lit": "ENUM[]"
+        },
+        "inclusive": {
+          "lit": "BOOLEAN"
+        },
+        "input": {
+          "ref": "DERIVED"
+        },
+        "reference_1": {
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "check|E67FC62B-8AD8-4A4B-A4E1-33F7965B4D62": {
+      "moduleID": "check",
+      "pluginUUID": "E67FC62B-8AD8-4A4B-A4E1-33F7965B4D62",
+      "plugin": null,
+      "fields": {
+        "name": {
+          "lit": "STRING"
+        },
+        "object": {
+          "lit": "ENUM"
+        },
+        "value": {
+          "lit": "STRING"
+        }
+      }
+    },
+    "compose_text|A92E0D84-A802-445F-BB2E-C6F8C51FC8A8": {
+      "moduleID": "compose_text",
+      "pluginUUID": "A92E0D84-A802-445F-BB2E-C6F8C51FC8A8",
+      "plugin": "stringtools",
+      "fields": {
+        "text": {
+          "ref": "TEXT"
+        }
+      }
+    },
+    "compose_text|stringtools": {
+      "moduleID": "compose_text",
+      "pluginUUID": "stringtools",
+      "plugin": "stringtools",
+      "fields": {
+        "text": {
+          "ref": "TEXT"
+        }
+      }
+    },
+    "delay|009AAC56-FC58-4B25-9FF7-C6754B4C2595": {
+      "moduleID": "delay",
+      "pluginUUID": "009AAC56-FC58-4B25-9FF7-C6754B4C2595",
+      "plugin": "utilities",
+      "fields": {
+        "delay": {
+          "lit": "NUMBER",
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "delete_row|28FF78B8-11C4-4731-BF06-73A826331083": {
+      "moduleID": "delete_row",
+      "pluginUUID": "28FF78B8-11C4-4731-BF06-73A826331083",
+      "plugin": "smartsheet",
+      "fields": {
+        "rowID": {
+          "ref": "DERIVED"
+        },
+        "sheet": {
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "duration|A3EADDD6-9E26-43E0-B8D0-FCC962CBA8E0": {
+      "moduleID": "duration",
+      "pluginUUID": "A3EADDD6-9E26-43E0-B8D0-FCC962CBA8E0",
+      "plugin": "date_time",
+      "fields": {
+        "ignoreDays": {
+          "lit": "ENUM[]"
+        },
+        "inclusive": {
+          "lit": "BOOLEAN"
+        },
+        "input": {
+          "ref": "DERIVED"
+        },
+        "reference": {
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "extract_from_array|678BFB37-AA9C-4952-ACEC-C53F824EFDD6": {
+      "moduleID": "extract_from_array",
+      "pluginUUID": "678BFB37-AA9C-4952-ACEC-C53F824EFDD6",
+      "plugin": "arraymgmt",
+      "fields": {
+        "array": {
+          "ref": "DERIVED"
+        },
+        "key": {
+          "lit": "STRING"
+        },
+        "outputtype": {
+          "lit": "ENUM"
+        }
+      }
+    },
+    "format|A3EADDD6-9E26-43E0-B8D0-FCC962CBA8E0": {
+      "moduleID": "format",
+      "pluginUUID": "A3EADDD6-9E26-43E0-B8D0-FCC962CBA8E0",
+      "plugin": "date_time",
+      "fields": {
+        "customized_format": {
+          "lit": "STRING"
+        },
+        "format": {
+          "lit": "ENUM"
+        },
+        "input": {
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "format|date_time": {
+      "moduleID": "format",
+      "pluginUUID": "date_time",
+      "plugin": "date_time",
+      "fields": {
+        "customized_format": {
+          "lit": "STRING"
+        },
+        "format": {
+          "lit": "ENUM"
+        },
+        "input": {
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "get_attachment|28FF78B8-11C4-4731-BF06-73A826331083": {
+      "moduleID": "get_attachment",
+      "pluginUUID": "28FF78B8-11C4-4731-BF06-73A826331083",
+      "plugin": "smartsheet",
+      "fields": {
+        "attachmentID": {
+          "ref": "DERIVED"
+        },
+        "sheet": {
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "get_comment|28FF78B8-11C4-4731-BF06-73A826331083": {
+      "moduleID": "get_comment",
+      "pluginUUID": "28FF78B8-11C4-4731-BF06-73A826331083",
+      "plugin": "smartsheet",
+      "fields": {
+        "commentID": {
+          "ref": "DERIVED"
+        },
+        "includeDiscussion": {
+          "lit": "BOOLEAN"
+        },
+        "sheet": {
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "get_comment|smartsheet": {
+      "moduleID": "get_comment",
+      "pluginUUID": "smartsheet",
+      "plugin": "smartsheet",
+      "fields": {
+        "commentID": {
+          "ref": "DERIVED"
+        },
+        "includeDiscussion": {
+          "lit": "BOOLEAN"
+        },
+        "sheet": {
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "get_row|28FF78B8-11C4-4731-BF06-73A826331083": {
+      "moduleID": "get_row",
+      "pluginUUID": "28FF78B8-11C4-4731-BF06-73A826331083",
+      "plugin": "smartsheet",
+      "fields": {
+        "options": {
+          "lit": "PARAM"
+        },
+        "options.attachments": {
+          "lit": "BOOLEAN"
+        },
+        "options.columns": {
+          "lit": "BOOLEAN"
+        },
+        "options.discussions": {
+          "lit": "BOOLEAN"
+        },
+        "options.nonexistentCells": {
+          "lit": "BOOLEAN"
+        },
+        "options.objectValue": {
+          "lit": "BOOLEAN"
+        },
+        "rowID": {
+          "lit": "NUMBER",
+          "ref": "DERIVED"
+        },
+        "sheet": {
+          "lit": "NUMBER",
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "get_sheet|28FF78B8-11C4-4731-BF06-73A826331083": {
+      "moduleID": "get_sheet",
+      "pluginUUID": "28FF78B8-11C4-4731-BF06-73A826331083",
+      "plugin": "smartsheet",
+      "fields": {
+        "filters": {
+          "lit": "PARAM"
+        },
+        "filters.columns": {
+          "lit": "STRING[]"
+        },
+        "options": {
+          "lit": "PARAM"
+        },
+        "options.attachments": {
+          "lit": "BOOLEAN"
+        },
+        "options.objectValue": {
+          "lit": "BOOLEAN"
+        },
+        "options.ownerInfo": {
+          "lit": "BOOLEAN"
+        },
+        "options.source": {
+          "lit": "BOOLEAN"
+        },
+        "sheet": {
+          "lit": "NUMBER",
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "get_user_details|28FF78B8-11C4-4731-BF06-73A826331083": {
+      "moduleID": "get_user_details",
+      "pluginUUID": "28FF78B8-11C4-4731-BF06-73A826331083",
+      "plugin": "smartsheet",
+      "fields": {
+        "user": {
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "httpcall|009AAC56-FC58-4B25-9FF7-C6754B4C2595": {
+      "moduleID": "httpcall",
+      "pluginUUID": "009AAC56-FC58-4B25-9FF7-C6754B4C2595",
+      "plugin": "utilities",
+      "fields": {
+        "Body": {
+          "lit": "TEXT",
+          "ref": "TEXT"
+        },
+        "Headers": {
+          "lit": "MAP"
+        },
+        "Method": {
+          "lit": "ENUM"
+        },
+        "URL": {
+          "lit": "STRING",
+          "ref": "STRING"
+        },
+        "responsehandler": {
+          "lit": "BOOLEAN"
+        }
+      }
+    },
+    "logictree_between|F2AAD8E5-3CF2-4108-92B4-4D3F6F1AF5F8": {
+      "moduleID": "logictree_between",
+      "pluginUUID": "F2AAD8E5-3CF2-4108-92B4-4D3F6F1AF5F8",
+      "plugin": null,
+      "fields": {
+        "entity": {
+          "ref": "DERIVED"
+        },
+        "lessthan": {
+          "lit": "NUMBER",
+          "ref": "DERIVED"
+        },
+        "morethan": {
+          "lit": "NUMBER",
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "logictree_contains|F2AAD8E5-3CF2-4108-92B4-4D3F6F1AF5F8": {
+      "moduleID": "logictree_contains",
+      "pluginUUID": "F2AAD8E5-3CF2-4108-92B4-4D3F6F1AF5F8",
+      "plugin": null,
+      "fields": {
+        "entity": {
+          "ref": "DERIVED"
+        },
+        "value": {
+          "lit": "STRING",
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "logictree_equal|F2AAD8E5-3CF2-4108-92B4-4D3F6F1AF5F8": {
+      "moduleID": "logictree_equal",
+      "pluginUUID": "F2AAD8E5-3CF2-4108-92B4-4D3F6F1AF5F8",
+      "plugin": null,
+      "fields": {
+        "entity": {
+          "ref": "DERIVED"
+        },
+        "value": {
+          "lit": "STRING",
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "logictree_isempty|F2AAD8E5-3CF2-4108-92B4-4D3F6F1AF5F8": {
+      "moduleID": "logictree_isempty",
+      "pluginUUID": "F2AAD8E5-3CF2-4108-92B4-4D3F6F1AF5F8",
+      "plugin": null,
+      "fields": {
+        "entity": {
+          "lit": "STRING",
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "logictree_match|F2AAD8E5-3CF2-4108-92B4-4D3F6F1AF5F8": {
+      "moduleID": "logictree_match",
+      "pluginUUID": "F2AAD8E5-3CF2-4108-92B4-4D3F6F1AF5F8",
+      "plugin": null,
+      "fields": {
+        "entity": {
+          "ref": "DERIVED"
+        },
+        "value": {
+          "lit": "STRING",
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "logictree_more|F2AAD8E5-3CF2-4108-92B4-4D3F6F1AF5F8": {
+      "moduleID": "logictree_more",
+      "pluginUUID": "F2AAD8E5-3CF2-4108-92B4-4D3F6F1AF5F8",
+      "plugin": null,
+      "fields": {
+        "entity": {
+          "ref": "DERIVED"
+        },
+        "value": {
+          "lit": "NUMBER",
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "make_api_call|1BD90A0C-D6E8-4807-8279-DDF61E7674F4": {
+      "moduleID": "make_api_call",
+      "pluginUUID": "1BD90A0C-D6E8-4807-8279-DDF61E7674F4",
+      "plugin": "call_api",
+      "fields": {
+        "additional_config": {
+          "lit": "PARAM"
+        },
+        "additional_config.fail_on_error": {
+          "lit": "BOOLEAN"
+        },
+        "additional_config.headers": {
+          "lit": "MAP"
+        },
+        "additional_config.raw_response": {
+          "lit": "BOOLEAN"
+        },
+        "api_profile": {
+          "lit": "API.PROFILE"
+        },
+        "body": {
+          "lit": "TEXT",
+          "ref": "TEXT"
+        },
+        "endpoint": {
+          "lit": "STRING",
+          "ref": "STRING"
+        },
+        "form_parameters": {
+          "lit": "MAP[]"
+        },
+        "method": {
+          "lit": "ENUM"
+        }
+      }
+    },
+    "manipulate|A3EADDD6-9E26-43E0-B8D0-FCC962CBA8E0": {
+      "moduleID": "manipulate",
+      "pluginUUID": "A3EADDD6-9E26-43E0-B8D0-FCC962CBA8E0",
+      "plugin": "date_time",
+      "fields": {
+        "days": {
+          "lit": "NUMBER",
+          "ref": "DERIVED"
+        },
+        "hours": {
+          "lit": "NUMBER"
+        },
+        "input": {
+          "ref": "DERIVED"
+        },
+        "minutes": {
+          "lit": "NUMBER"
+        },
+        "months": {
+          "lit": "NUMBER",
+          "ref": "DERIVED"
+        },
+        "operation": {
+          "lit": "ENUM"
+        },
+        "seconds": {
+          "lit": "NUMBER"
+        },
+        "years": {
+          "lit": "NUMBER",
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "multiply|1CCF5D92-8023-447E-8025-534D89E30841": {
+      "moduleID": "multiply",
+      "pluginUUID": "1CCF5D92-8023-447E-8025-534D89E30841",
+      "plugin": "maths",
+      "fields": {
+        "multiply": {
+          "lit": "NUMBER"
+        },
+        "number": {
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "now|A3EADDD6-9E26-43E0-B8D0-FCC962CBA8E0": {
+      "moduleID": "now",
+      "pluginUUID": "A3EADDD6-9E26-43E0-B8D0-FCC962CBA8E0",
+      "plugin": "date_time",
+      "fields": {
+        "offset": {
+          "lit": "ENUM"
+        },
+        "timezone_offset": {
+          "lit": "ENUM"
+        }
+      }
+    },
+    "parse|A3EADDD6-9E26-43E0-B8D0-FCC962CBA8E0": {
+      "moduleID": "parse",
+      "pluginUUID": "A3EADDD6-9E26-43E0-B8D0-FCC962CBA8E0",
+      "plugin": "date_time",
+      "fields": {
+        "input": {
+          "ref": "DERIVED"
+        },
+        "locale": {
+          "lit": "ENUM"
+        },
+        "location_offset": {
+          "lit": "STRING"
+        },
+        "offset": {
+          "lit": "ENUM"
+        },
+        "timezone_offset": {
+          "lit": "ENUM"
+        }
+      }
+    },
+    "random|1CCF5D92-8023-447E-8025-534D89E30841": {
+      "moduleID": "random",
+      "pluginUUID": "1CCF5D92-8023-447E-8025-534D89E30841",
+      "plugin": "maths",
+      "fields": {
+        "pool": {
+          "lit": "STRING[]"
+        },
+        "range": {
+          "lit": "PARAM"
+        },
+        "range.max": {
+          "lit": "NUMBER"
+        },
+        "range.min": {
+          "lit": "NUMBER"
+        }
+      }
+    },
+    "replace_text|A92E0D84-A802-445F-BB2E-C6F8C51FC8A8": {
+      "moduleID": "replace_text",
+      "pluginUUID": "A92E0D84-A802-445F-BB2E-C6F8C51FC8A8",
+      "plugin": "stringtools",
+      "fields": {
+        "match": {
+          "lit": "STRING",
+          "ref": "DERIVED"
+        },
+        "replace": {
+          "lit": "STRING",
+          "ref": "DERIVED"
+        },
+        "text": {
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "retrieve_data|009AAC56-FC58-4B25-9FF7-C6754B4C2595": {
+      "moduleID": "retrieve_data",
+      "pluginUUID": "009AAC56-FC58-4B25-9FF7-C6754B4C2595",
+      "plugin": "utilities",
+      "fields": {
+        "location": {
+          "lit": "ENUM"
+        },
+        "name": {
+          "lit": "STRING"
+        }
+      }
+    },
+    "search_sheet|28FF78B8-11C4-4731-BF06-73A826331083": {
+      "moduleID": "search_sheet",
+      "pluginUUID": "28FF78B8-11C4-4731-BF06-73A826331083",
+      "plugin": "smartsheet",
+      "fields": {
+        "filters": {
+          "lit": "PARAM"
+        },
+        "filters.columns": {
+          "lit": "DERIVED[]"
+        },
+        "filters.rowFilters": {
+          "lit": "PARAM[]"
+        },
+        "options": {
+          "lit": "PARAM"
+        },
+        "options.attachments": {
+          "lit": "BOOLEAN"
+        },
+        "options.discussions": {
+          "lit": "BOOLEAN"
+        },
+        "options.includeSheet": {
+          "lit": "BOOLEAN"
+        },
+        "options.nonexistentCells": {
+          "lit": "BOOLEAN"
+        },
+        "options.numericDates": {
+          "lit": "BOOLEAN"
+        },
+        "options.objectValue": {
+          "lit": "BOOLEAN"
+        },
+        "options.ownerInfo": {
+          "lit": "BOOLEAN"
+        },
+        "options.rowPermamentlink": {
+          "lit": "BOOLEAN"
+        },
+        "options.rowWriterInfo": {
+          "lit": "BOOLEAN"
+        },
+        "options.source": {
+          "lit": "BOOLEAN"
+        },
+        "sheet": {
+          "lit": "NUMBER",
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "send_email|6D1D8F16-00BC-4CDC-B166-DB9B740A316D": {
+      "moduleID": "send_email",
+      "pluginUUID": "6D1D8F16-00BC-4CDC-B166-DB9B740A316D",
+      "plugin": null,
+      "fields": {
+        "dynamicData": {
+          "lit": "MAP"
+        },
+        "emailType": {
+          "lit": "ENUM"
+        },
+        "from": {
+          "lit": "STRING"
+        },
+        "options": {
+          "lit": "PARAM"
+        },
+        "subject": {
+          "lit": "STRING"
+        },
+        "templateID": {
+          "lit": "STRING"
+        },
+        "text": {
+          "ref": "TEXT"
+        },
+        "to": {
+          "lit": "STRING"
+        }
+      }
+    },
+    "send_update_request|28FF78B8-11C4-4731-BF06-73A826331083": {
+      "moduleID": "send_update_request",
+      "pluginUUID": "28FF78B8-11C4-4731-BF06-73A826331083",
+      "plugin": "smartsheet",
+      "fields": {
+        "customize_message": {
+          "lit": "PARAM"
+        },
+        "customize_message.cc_sender": {
+          "lit": "BOOLEAN"
+        },
+        "customize_message.column_ids": {
+          "ref": "STRING"
+        },
+        "customize_message.include_attachments": {
+          "lit": "BOOLEAN"
+        },
+        "customize_message.include_comments": {
+          "lit": "BOOLEAN"
+        },
+        "customize_message.message_content": {
+          "ref": "DERIVED"
+        },
+        "customize_message.message_subject": {
+          "ref": "STRING"
+        },
+        "email": {
+          "lit": "STRING",
+          "ref": "DERIVED"
+        },
+        "row_ids": {
+          "ref": "DERIVED"
+        },
+        "sheet": {
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "set|E67FC62B-8AD8-4A4B-A4E1-33F7965B4D62": {
+      "moduleID": "set",
+      "pluginUUID": "E67FC62B-8AD8-4A4B-A4E1-33F7965B4D62",
+      "plugin": null,
+      "fields": {
+        "object": {
+          "lit": "ENUM"
+        },
+        "values": {
+          "lit": "PARAM[]"
+        }
+      }
+    },
+    "size|678BFB37-AA9C-4952-ACEC-C53F824EFDD6": {
+      "moduleID": "size",
+      "pluginUUID": "678BFB37-AA9C-4952-ACEC-C53F824EFDD6",
+      "plugin": "arraymgmt",
+      "fields": {
+        "data": {
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "split_text|A92E0D84-A802-445F-BB2E-C6F8C51FC8A8": {
+      "moduleID": "split_text",
+      "pluginUUID": "A92E0D84-A802-445F-BB2E-C6F8C51FC8A8",
+      "plugin": "stringtools",
+      "fields": {
+        "delimiter": {
+          "lit": "STRING"
+        },
+        "text": {
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "store_data|009AAC56-FC58-4B25-9FF7-C6754B4C2595": {
+      "moduleID": "store_data",
+      "pluginUUID": "009AAC56-FC58-4B25-9FF7-C6754B4C2595",
+      "plugin": "utilities",
+      "fields": {
+        "datastore": {
+          "lit": "TEXT"
+        },
+        "location": {
+          "lit": "ENUM"
+        },
+        "name": {
+          "lit": "STRING"
+        }
+      }
+    },
+    "subtract|1CCF5D92-8023-447E-8025-534D89E30841": {
+      "moduleID": "subtract",
+      "pluginUUID": "1CCF5D92-8023-447E-8025-534D89E30841",
+      "plugin": "maths",
+      "fields": {
+        "number": {
+          "ref": "DERIVED"
+        },
+        "remove": {
+          "lit": "NUMBER",
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "translate|195E6956-E7B3-4200-B773-3F23AB9F8DCE": {
+      "moduleID": "translate",
+      "pluginUUID": "195E6956-E7B3-4200-B773-3F23AB9F8DCE",
+      "plugin": "google_translate",
+      "fields": {
+        "contents": {
+          "ref": "DERIVED"
+        },
+        "sourceLanguageCode": {
+          "lit": "STRING"
+        },
+        "targetLanguageCode": {
+          "lit": "STRING"
+        }
+      }
+    },
+    "trim_string|A92E0D84-A802-445F-BB2E-C6F8C51FC8A8": {
+      "moduleID": "trim_string",
+      "pluginUUID": "A92E0D84-A802-445F-BB2E-C6F8C51FC8A8",
+      "plugin": "stringtools",
+      "fields": {
+        "text": {
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "update_column|28FF78B8-11C4-4731-BF06-73A826331083": {
+      "moduleID": "update_column",
+      "pluginUUID": "28FF78B8-11C4-4731-BF06-73A826331083",
+      "plugin": "smartsheet",
+      "fields": {
+        "columnID": {
+          "lit": "NUMBER",
+          "ref": "DERIVED"
+        },
+        "columnName": {
+          "lit": "STRING"
+        },
+        "contactLists": {
+          "lit": "DERIVED[]"
+        },
+        "multipleContacts": {
+          "lit": "BOOLEAN"
+        },
+        "pickListSymbol": {
+          "lit": "ENUM"
+        },
+        "pickListValues": {
+          "lit": "DERIVED[]"
+        },
+        "restrictValue": {
+          "lit": "BOOLEAN"
+        },
+        "sheetID": {
+          "lit": "NUMBER",
+          "ref": "DERIVED"
+        },
+        "systemColumnType": {
+          "lit": "ENUM"
+        },
+        "type": {
+          "lit": "ENUM"
+        }
+      }
+    },
+    "update_row|28FF78B8-11C4-4731-BF06-73A826331083": {
+      "moduleID": "update_row",
+      "pluginUUID": "28FF78B8-11C4-4731-BF06-73A826331083",
+      "plugin": "smartsheet",
+      "fields": {
+        "advancedCells": {
+          "lit": "PARAM[]"
+        },
+        "basicCells": {
+          "lit": "MAP"
+        },
+        "options": {
+          "lit": "PARAM"
+        },
+        "options.location": {
+          "lit": "PARAM"
+        },
+        "options.location.top": {
+          "lit": "BOOLEAN"
+        },
+        "options.overrideValidation": {
+          "lit": "BOOLEAN"
+        },
+        "rowID": {
+          "ref": "DERIVED"
+        },
+        "sheet": {
+          "lit": "NUMBER",
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "update_row|smartsheet": {
+      "moduleID": "update_row",
+      "pluginUUID": "smartsheet",
+      "plugin": "smartsheet",
+      "fields": {
+        "advancedCells": {
+          "lit": "PARAM[]"
+        },
+        "basicCells": {
+          "lit": "MAP"
+        },
+        "options": {
+          "lit": "PARAM"
+        },
+        "options.location": {
+          "lit": "PARAM"
+        },
+        "options.overrideValidation": {
+          "lit": "BOOLEAN"
+        },
+        "rowID": {
+          "ref": "DERIVED"
+        },
+        "sheet": {
+          "ref": "DERIVED"
+        }
+      }
+    },
+    "uppercase|A92E0D84-A802-445F-BB2E-C6F8C51FC8A8": {
+      "moduleID": "uppercase",
+      "pluginUUID": "A92E0D84-A802-445F-BB2E-C6F8C51FC8A8",
+      "plugin": "stringtools",
+      "fields": {
+        "text": {
+          "ref": "DERIVED"
+        }
+      }
+    }
+  }
+}

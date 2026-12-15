@@ -1,0 +1,19 @@
+{
+  "name": "bridge-builder",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "bridge-builder": "src/cli.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "catalog": "node scripts/build-catalog.js data/corpus src/catalog.json"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
+  }
+}

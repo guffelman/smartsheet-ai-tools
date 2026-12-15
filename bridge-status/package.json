@@ -1,0 +1,12 @@
+{
+  "name": "bridge-status",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/server.js",
+    "sweep": "node src/sweep-once.js",
+    "test": "node --test"
+  }
+}

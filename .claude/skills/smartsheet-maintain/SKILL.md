@@ -13,8 +13,9 @@ The public API is versioned and rarely breaks. The web app and Bridge endpoints 
 
 | Symptom | Likely cause | Do this |
 |---|---|---|
-| `SS_TOKEN is not set`, HTTP 401 | Missing or expired token | Ask the person for a new one. Not a code problem. |
-| `no signed-in app.smartsheet.com tab` | Signed out, or wrong browser session | Ask the person to sign in. Check `SS_BROWSER_SESSION`. |
+| `SS_TOKEN is not set`, HTTP 401 | Missing or expired token, or wrong `SS_REGION` | Ask the person which. Not a code problem. |
+| `no signed-in ... tab` | Signed out, or wrong browser session | Ask the person to sign in. Check `SS_BROWSER_SESSION` and `SS_REGION`. |
+| `no open browser session` | Nothing open yet | Ask the person to run the command it shows and sign in |
 | `errorCode -2` | Session key missing or renamed | Check where the page keeps it (`window.clientState`) |
 | `errorCode -14` | Version missing or renamed | Same, for `clientState.version` |
 | `errorCode 502`, HTTP 500 | Request body changed | Capture it again, section 2 |
@@ -57,6 +58,7 @@ Never write header values, cookies or real contents to a file. Use IDs like `100
 |---|---|
 | Web app session, version or routes | `web-api/ss_web.py` |
 | Trigger, condition or action codes | `cli/automation.py` |
+| Row filters and changes | `cli/rowedit.py` |
 | Public API calls and write rules | `public-api/ss_api.py` |
 | CSV types and conversion | `cli/tabular.py` |
 | Commands, menu and output | `cli/main.py`, `cli/ui.py` |
@@ -95,7 +97,7 @@ To add a command:
 2. Add the request method to `ss_api.py` or `ss_web.py`, with a test that a target outside the allowlist makes no request.
 3. Add the command in `cli/main.py` with `add(...)`, which gives it `--json`. Use `dry=True` for writes.
 4. Add a `MENU` entry if people will use it by hand.
-5. Document it in `README.md` and `skills/smartsheet/SKILL.md`.
+5. Document it in `README.md` and `.claude/skills/smartsheet/SKILL.md`.
 6. If it uses a private endpoint, write its page from `docs/private-api/endpoint-template.md` and add a field check to `doctor`.
 
 To add an automation trigger or action, capture one real example, add it to `_trigger`, `_condition` or `_action` in

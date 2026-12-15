@@ -8,7 +8,7 @@ A sheet that existed before this run is saved to logs/backups/ before its first 
 Each write is logged to logs/writes-<date>.log: time, tier, method, path, row count,
 status. Cell values and the token are never logged.
 
-Token: SS_TOKEN. Files live under SS_HOME, or the current folder when it is not set.
+Token: SS_TOKEN. Region: SS_REGION (us, eu, au or gov; us when not set). Files live under SS_HOME, or the current folder when it is not set.
 """
 import datetime
 import json
@@ -18,7 +18,7 @@ import time
 import urllib.error
 import urllib.request
 
-BASE = "https://api.smartsheet.com/2.0"
+HOSTS = {"us": "api.smartsheet.com", "eu": "api.smartsheet.eu", "au": "api.smartsheet.au", "gov": "api.smartsheetgov.com"}
 ROOT = os.environ.get("SS_HOME", os.getcwd())
 TARGETS = os.path.join(ROOT, "targets.json")
 LOGS = os.path.join(ROOT, "logs")
@@ -34,7 +34,14 @@ def web_log():
 
 
 class Refused(Exception):
-    """The write is outside targets.json, or the typed confirmation did not match."""
+    """The write is outside targets.json, the typed confirmation did not match, or the region is unknown."""
+
+
+def api_base():
+    region = os.environ.get("SS_REGION", "").lower() or "us"
+    if region not in HOSTS:
+        raise Refused(f"SS_REGION is '{region}'; use one of {', '.join(HOSTS)}")
+    return f"https://{HOSTS[region]}/2.0"
 
 
 class ApiError(Exception):
@@ -107,13 +114,14 @@ def check_report(body, targets=None):
 
 class Client:
     def __init__(self, token=None):
+        self._base = api_base()
         self._token = token or os.environ["SS_TOKEN"]
         self._ready = set()
 
     def _call(self, method, path, body=None):
         data = None if body is None else json.dumps(body).encode()
         for attempt in range(6):
-            req = urllib.request.Request(BASE + path, data=data, method=method, headers={
+            req = urllib.request.Request(self._base + path, data=data, method=method, headers={
                 "Authorization": "Bearer " + self._token, "Content-Type": "application/json"})
             try:
                 with urllib.request.urlopen(req, timeout=120) as resp:

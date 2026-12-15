@@ -1,6 +1,10 @@
+import json
+import os
+import subprocess
 import unittest
+from unittest import mock
 
-from ss_web import Refused, WebApp
+from ss_web import Refused, WebApp, WebError, web_host
 
 
 class GuardTest(unittest.TestCase):
@@ -44,6 +48,26 @@ class GuardTest(unittest.TestCase):
     def test_allowed_sheet_can_be_saved(self):
         self.app.save_workflow({"sheetID": 111})
         self.assertIn("formAction=SaveWorkflow", self.calls[0][1])
+
+    def test_region_picks_the_web_host(self):
+        for region, host in (("", "app.smartsheet.com"), ("EU", "app.smartsheet.eu"), ("au", "app.smartsheet.au"), ("gov", "app.smartsheetgov.com")):
+            with mock.patch.dict(os.environ, {"SS_REGION": region}):
+                self.assertEqual(web_host(), host)
+        with mock.patch.dict(os.environ, {"SS_REGION": "mars"}), self.assertRaises(WebError):
+            web_host()
+
+    def test_a_closed_session_is_an_error_and_never_launches_a_browser(self):
+        ran = []
+
+        def run(argv, **kw):
+            ran.append(argv)
+            return subprocess.CompletedProcess(argv, 0, json.dumps({"success": True, "data": {"sessions": ["other"]}}), "")
+        with mock.patch.object(subprocess, "run", run):
+            app = WebApp("test")
+            for call in (app.version, lambda: app.workflows(111)):
+                with self.assertRaises(WebError):
+                    call()
+        self.assertFalse([a for a in ran if "eval" in a])
 
 
 if __name__ == "__main__":

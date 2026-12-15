@@ -2,8 +2,8 @@
 
 | Task | Read first |
 |---|---|
-| Use the tools: sheets, imports, exports, automations, Bridge workflows | `skills/smartsheet/SKILL.md` |
-| A tool stopped working, notes are out of date, or a new tool is needed | `skills/smartsheet-maintain/SKILL.md` |
+| Use the tools: sheets, rows, imports, exports, automations, Bridge workflows | `.claude/skills/smartsheet/SKILL.md` |
+| A tool stopped working, notes are out of date, or a new tool is needed | `.claude/skills/smartsheet-maintain/SKILL.md` |
 
 Rules that always apply:
 

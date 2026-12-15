@@ -1,10 +1,12 @@
 """Pull Smartsheet cell history for chosen columns on a sample of rows.
 
-usage: SS_TOKEN=... python3 -I cellhist.py <sheet.json> <sheetId> <out.jsonl> <from> <to> <maxRows> <col>[,<col>...]
+usage: SS_TOKEN=... python3 cell_history.py <sheet.json> <sheetId> <out.jsonl> <from> <to> <maxRows> <col>[,<col>...]
 Resumable: skips (row, column) pairs already in out.jsonl.
 """
 import json, os, sys, time, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
+
+from ss_api import api_base
 
 src, sheet_id, out, start, end, max_rows, cols = sys.argv[1:8]
 cols = cols.split(",")
@@ -24,11 +26,12 @@ jobs = [(r["id"], r["createdAt"], c) for r in rows for c in cols if (r["id"], c)
 print(f"{len(rows)} rows, {len(jobs)} calls to make", flush=True)
 
 tok = os.environ["SS_TOKEN"]
+base = api_base()
 
 
 def fetch(job):
     rid, created, col = job
-    url = f"https://api.smartsheet.com/2.0/sheets/{sheet_id}/rows/{rid}/columns/{cid[col]}/history?includeAll=true"
+    url = f"{base}/sheets/{sheet_id}/rows/{rid}/columns/{cid[col]}/history?includeAll=true"
     for attempt in range(8):
         req = urllib.request.Request(url, headers={"Authorization": f"Bearer {tok}"})
         try:

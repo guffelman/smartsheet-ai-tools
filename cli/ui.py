@@ -35,8 +35,9 @@ def fail(text):
 
 
 def table(headers, rows, limit=48):
-    rows = [[clean(c) for c in row] for row in rows]
-    rows = [[c if len(c) <= limit else c[:limit - 1] + "…" for c in row] for row in rows]
+    fit = lambda text: text if len(text) <= limit else text[:limit - 1] + "…"
+    headers = [fit(clean(h)) for h in headers]
+    rows = [[fit(clean(c)) for c in row] for row in rows]
     widths = [max([len(h)] + [len(r[i]) for r in rows]) for i, h in enumerate(headers)]
     line = lambda cells: "  ".join(c.ljust(w) for c, w in zip(cells, widths)).rstrip()
     print(paint(line(headers), "bold"))

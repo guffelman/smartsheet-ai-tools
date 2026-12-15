@@ -3,6 +3,7 @@
 // Saving to any other workspace is refused.
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { assertSafeTransits } from './validate.js';
 
 export function loadConfig(path = 'bridge-builder.config.json') {
   const file = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {};
@@ -88,6 +89,7 @@ export class Bridge {
   // Creates or replaces a workflow. `compiled` is { startState, transits } from format.compile().
   async save(space, name, compiled) {
     this.assertSandbox(space, `saving "${name}"`);
+    assertSafeTransits(compiled.transits, this.config.sandboxSheets);
     let existing = null;
     try { existing = await this.workflow(space, name); } catch (e) { if (!/HTTP (404|500)/.test(e.message)) throw e; }
     if (existing?.workspace && existing.workspace !== space) throw new Error(`REFUSED: "${name}" resolved to workspace ${existing.workspace}, not ${space}`);
@@ -106,6 +108,7 @@ export class Bridge {
     this.assertSandbox(space, `restoring ${snapshotFile}`);
     const record = JSON.parse(readFileSync(snapshotFile, 'utf8'));
     if (record.workspace !== space) throw new Error(`REFUSED: snapshot belongs to workspace ${record.workspace}`);
+    assertSafeTransits(record.transits, this.config.sandboxSheets);
     const live = await this.workflow(space, record.intent);
     if (live?.workspace !== space || live.objectUUID !== record.objectUUID) {
       throw new Error(`REFUSED: snapshot of "${record.intent}" does not match the live workflow in workspace ${space}`);

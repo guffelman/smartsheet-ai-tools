@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.realpath(__file__))
+sys.path[:0] = [os.path.join(ROOT, d) for d in ("cli", "public-api", "web-api")]
+os.environ.setdefault("SS_HOME", os.path.expanduser("~/.smartsheet-tools"))
+
+from main import main
+
+sys.exit(main())

@@ -79,7 +79,6 @@ function payload() {
   };
 }
 
-const LOOPBACK = ['127.0.0.1', 'localhost', '::1'];
 const hostName = h => String(h ?? '').replace(/:\d+$/, '').replace(/^\[|\]$/g, '').toLowerCase();
 
 async function handle(req, res) {
@@ -88,8 +87,8 @@ async function handle(req, res) {
     res.end(typeof body === 'string' ? body : JSON.stringify(body));
   };
 
-  // A page on another site can point its own name at 127.0.0.1, so a loopback server checks Host.
-  if (LOOPBACK.includes(config.bindHost) && !LOOPBACK.includes(hostName(req.headers.host))) return send(403, { error: 'host not allowed' });
+  // A page on another site can point its own name at 127.0.0.1, so Host is always checked.
+  if (!config.allowedHosts.includes(hostName(req.headers.host))) return send(403, { error: 'host not allowed' });
   let url;
   try { url = new URL(req.url, 'http://localhost'); } catch { return send(400, { error: 'bad request' }); }
 

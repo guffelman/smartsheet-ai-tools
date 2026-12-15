@@ -42,6 +42,20 @@ function* sheetValues(v) {
   }
 }
 
+function* sheetsIn(transits) {
+  for (const [state, t] of Object.entries(transits ?? {})) {
+    for (const value of sheetValues((t.runModules ?? []).map(m => m.moduleData))) yield { state, value };
+  }
+}
+
+// The last check before any write: what is about to be saved, however it was produced.
+export function assertSafeTransits(transits, sandboxSheets) {
+  for (const { state, value } of sheetsIn(transits)) {
+    if (kindOf(value) !== 'ref' && !sandboxSheets.includes(String(value))) throw new Error(`REFUSED: "${state}" uses sheet ${JSON.stringify(value)}, which is not in sandboxSheets`);
+  }
+  if ([...strings(transits)].some(x => x.includes('<redacted'))) throw new Error('REFUSED: the workflow contains a redacted value');
+}
+
 export function validate(doc, index, workspace, opts = {}) {
   const findings = [];
   const add = (level, code, state, message) => findings.push({ level, code, ...(state ? { state } : {}), message });
@@ -100,12 +114,10 @@ export function validate(doc, index, workspace, opts = {}) {
   if (opts.sandboxSheets) {
     let transits = {};
     try { transits = compile(doc, index, workspace).transits; } catch (e) { add('error', 'compile-failed', null, e.message); }
-    for (const [n, t] of Object.entries(transits)) {
-      const name = expanded.get(n) ?? n;
-      for (const value of sheetValues((t.runModules ?? []).map(m => m.moduleData))) {
-        if (kindOf(value) === 'ref') add('warning', 'sheet-unchecked', name, `sheet comes from ${value}; make sure it resolves to a sandbox sheet`);
-        else if (!opts.sandboxSheets.includes(String(value))) add('error', 'sheet-not-allowed', name, `sheet ${JSON.stringify(value)} is not a sandbox sheet`);
-      }
+    for (const { state, value } of sheetsIn(transits)) {
+      const name = expanded.get(state) ?? state;
+      if (kindOf(value) === 'ref') add('warning', 'sheet-unchecked', name, `sheet comes from ${value}; make sure it resolves to a sandbox sheet`);
+      else if (!opts.sandboxSheets.includes(String(value))) add('error', 'sheet-not-allowed', name, `sheet ${JSON.stringify(value)} is not a sandbox sheet`);
     }
   }
 

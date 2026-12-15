@@ -96,6 +96,19 @@ class WebApp:
             raise WebError(f"{action}: errorCode {out.get('errorCode')} {out.get('errors')}")
         return out.get("data", {})
 
+    def version(self):
+        """The web app version of the signed-in tab."""
+        js = "location.host === 'app.smartsheet.com' && window.clientState && window.clientState.sessionKey ? String(window.clientState.version) : ''"
+        run = subprocess.run(["agent-browser", "--session", self.session, "eval", js], capture_output=True, text=True, timeout=60)
+        found = json.loads(run.stdout) if not run.returncode and run.stdout.strip() else ""
+        if not found:
+            raise WebError("no signed-in app.smartsheet.com tab in this browser session")
+        return found
+
+    def sheets_near(self, permalink_token):
+        """Every sheet in the workspace that holds this one."""
+        return list(_sheets(self.workspace_tree(permalink_token)))
+
     def sheet_id(self, permalink_token, name):
         """The web app ID of a sheet, from the token at the end of its permalink."""
         tree = self.rest("GET", f"/2.0/solutions/sheets/{permalink_token}/ancestry")

@@ -83,3 +83,13 @@ test('a host that only ends like Bridge is refused', () => {
   process.env.BRIDGE_HOST = 'example.com/x.bridge.smartsheet.com';
   try { assert.throws(() => loadConfig('missing.json'), /host not allowed/); } finally { delete process.env.BRIDGE_HOST; }
 });
+
+test('save and restore refuse a sheet outside sandboxSheets before any request', async () => {
+  const { bridge, calls, dir } = setup([]);
+  const transits = { A: { runModules: [{ moduleData: { sheet: { value: 222, type: 'NUMBER', isArray: false } } }] } };
+  await assert.rejects(bridge.save('SANDBOX', 'Flow', { startState: 'A', transits }), /sandboxSheets/);
+  const file = join(dir, 'snap.json');
+  writeFileSync(file, JSON.stringify({ objectUUID: 'U-1', intent: 'Flow', workspace: 'SANDBOX', transits }));
+  await assert.rejects(bridge.restore('SANDBOX', file), /sandboxSheets/);
+  assert.equal(calls.length, 0);
+});
